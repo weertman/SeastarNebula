@@ -187,8 +187,8 @@ def make_figure(summary: pd.DataFrame) -> plt.Figure:
     ax.set_ylim(top=max_annotation_y * 1.18 if max_annotation_y > 0 else None)
     ax.set_xticks(x_centers, labels=basin_labels)
     ax.set_xlabel("Basin", labelpad=8)
-    ax.set_ylabel("Encounter rate (Pycnopodia hr$^{-1}$)")
-    ax.tick_params(axis="x", rotation=45, bottom=True, length=3.5, width=0.8, color="#333333", labelsize=7)
+    ax.set_ylabel("Encounter rate ($\\it{Pycnopodia}$ hr$^{-1}$)")
+    ax.tick_params(axis="x", rotation=45, bottom=True, length=3.5, width=0.8, color="#333333", labelsize=10)
     for label in ax.get_xticklabels():
         label.set_ha("right")
         label.set_rotation_mode("anchor")

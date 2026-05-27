@@ -2,9 +2,9 @@
 
 ## Fig 1
 
-Survey sites and Pycnopodia encounter rates in the Salish Sea.
+Survey sites and *Pycnopodia* encounter rates in the Salish Sea.
 
-Map of survey sites. Circle color indicates whether eelgrass was recorded at the site during surveys; green sites had eelgrass recorded and purple sites had no eelgrass recorded. Circle size encodes the site-level mean Pycnopodia encounter rate in individuals per survey hour.
+Map of survey sites. Circle color indicates whether eelgrass was recorded at the site during surveys; green sites had eelgrass recorded and purple sites had no eelgrass recorded. Circle size encodes the site-level mean *Pycnopodia* encounter rate in individuals per survey hour. The inset shows the study extent within the west coast of North America.
 
 ## Fig 2
 
@@ -23,6 +23,12 @@ Mean Pycnopodia encounter rate in individuals per survey hour by basin, with bar
 ShoreZone predictors and protected-exposure encounter rates.
 
 (A) Prediction loss from dropping individual ShoreZone features from the encounter-rate prediction model. Bars show the mean permutation prediction loss for each dropped feature, with whiskers showing standard errors. Features are ordered by prediction loss, with the largest loss at the top. (B) Mean site-level Pycnopodia encounter rate in individuals per survey hour by ShoreZone exposure category and continuous eelgrass status. Protected / very protected sites are those with ShoreZone exposure class P or VP; other exposure includes all remaining ShoreZone exposure classes. Green bars indicate ShoreZone continuous eelgrass, and purple bars indicate other eelgrass states or no mapped continuous eelgrass. Whiskers show standard errors, and numbers in parentheses above bars indicate the number of sites underlying each mean.
+
+## Fig 5
+
+Larval settlement responses to eelgrass-associated substrates.
+
+Settlement experiments testing *Pycnopodia helianthoides* larval responses to eelgrass-associated cues and substrates. (A) Experiment 1 compared larval attachment and settlement among coralline algae, healthy eelgrass leaves, and MFSW control. (B) Experiment 2 compared settlement on coralline algae and adult eelgrass structures. (C) Experiment 3 compared settlement among coralline algae, eelgrass seedlings, simulated wrack, necrotic eelgrass leaves, and healthy eelgrass leaves. (D) Experiment 4 followed settlement location in a choice assay at 24 and 72 h, including necrotic eelgrass leaves, healthy eelgrass leaves, the jar surface, and larvae not settled. (E) Representative settlement images showing healthy leaf necrotic patches, necrotic eelgrass, simulated wrack, seedling tissue, seedling stem, and seedling rhizome. Bars show means, and whiskers show standard errors.
 
 ## S1 Fig
 

@@ -120,44 +120,53 @@ def _clean_code(value: str) -> str:
     return value
 
 
+def sentence_case_label(label: str) -> str:
+    """Capitalize the first character of a publication-facing axis label."""
+    return label[:1].upper() + label[1:] if label else label
+
+
 def pretty_feature_name(feature: str) -> str:
     """Convert compact ShoreZone feature codes to data-dictionary labels."""
     text = _clean_code(feature)
     if "_" not in text:
-        return text
+        return sentence_case_label(text)
 
+    label = None
     for field in sorted(UNIT_FIELD_LABELS, key=len, reverse=True):
         prefix = f"{field}_"
         if text.startswith(prefix):
             code = text[len(prefix):].strip()
             status = ABUNDANCE_LABELS.get(code, code.lower())
-            return f"{UNIT_FIELD_LABELS[field]}: {status}"
+            label = f"{UNIT_FIELD_LABELS[field]}: {status}"
+            break
 
-    if text.startswith("BC_CLASS_"):
+    if label is None and text.startswith("BC_CLASS_"):
         code = _clean_code(text.removeprefix("BC_CLASS_"))
-        return f"BC shoreline type: {BC_CLASS_LABELS.get(code, code)}"
+        label = f"BC shoreline type: {BC_CLASS_LABELS.get(code, code)}"
 
-    if text.startswith("HAB_CALC_"):
+    if label is None and text.startswith("HAB_CALC_"):
         code = _clean_code(text.removeprefix("HAB_CALC_"))
-        return HAB_CALC_LABELS.get(code, f"Habitat/bio-exposure class {code}")
+        label = HAB_CALC_LABELS.get(code, f"Habitat/bio-exposure class {code}")
 
-    if text.startswith("EXP_CLASS_"):
+    if label is None and text.startswith("EXP_CLASS_"):
         code = text.removeprefix("EXP_CLASS_").strip()
-        return f"Wave exposure: {EXP_CLASS_LABELS.get(code, code)}"
+        label = f"Wave exposure: {EXP_CLASS_LABELS.get(code, code)}"
 
-    if text.startswith("SED_SOURCE_"):
+    if label is None and text.startswith("SED_SOURCE_"):
         code = text.removeprefix("SED_SOURCE_").strip()
-        return SED_SOURCE_LABELS.get(code, f"sediment source {code}")
+        label = SED_SOURCE_LABELS.get(code, f"sediment source {code}")
 
-    if text.startswith("SED_ABUND_"):
+    if label is None and text.startswith("SED_ABUND_"):
         code = text.removeprefix("SED_ABUND_").strip()
-        return SED_ABUND_LABELS.get(code, f"sediment abundance {code}")
+        label = SED_ABUND_LABELS.get(code, f"sediment abundance {code}")
 
-    if text.startswith("ZONECOMP_"):
+    if label is None and text.startswith("ZONECOMP_"):
         code = text.removeprefix("ZONECOMP_").strip()
-        return ZONECOMP_LABELS.get(code, f"Across-shore components: {code}")
+        label = ZONECOMP_LABELS.get(code, f"Across-shore components: {code}")
 
-    return text.replace("_", " ").strip()
+    if label is None:
+        label = text.replace("_", " ").strip()
+    return sentence_case_label(label)
 
 
 def load_panel_a(top_n: int = 15) -> pd.DataFrame:
@@ -243,7 +252,7 @@ def make_figure(panel_a: pd.DataFrame, panel_b_summary: pd.DataFrame) -> plt.Fig
             color=STATUS_COLORS[status],
             edgecolor="black",
             linewidth=0.8,
-            label=status,
+            label="Other ShoreZone feature" if status == "Other" else status,
             zorder=3,
         )
         ax_b.errorbar(
@@ -275,10 +284,10 @@ def make_figure(panel_a: pd.DataFrame, panel_b_summary: pd.DataFrame) -> plt.Fig
     ax_b.set_ylim(top=max_annotation_y * 1.18 if max_annotation_y > 0 else None)
     ax_b.set_xticks(x_centers, labels=["Protected /\nvery protected", "Other\nexposure"])
     ax_b.set_xlabel("")
-    ax_b.set_ylabel("Encounter rate (Pycnopodia hr$^{-1}$)")
+    ax_b.set_ylabel("Encounter rate ($\\it{Pycnopodia}$ hr$^{-1}$)")
     ax_b.tick_params(axis="both", which="major", bottom=True, left=True, length=3.5, width=0.8, color="#333333")
     ax_b.spines[["top", "right"]].set_visible(False)
-    ax_b.legend(loc="upper right", frameon=False, fontsize=7, handlelength=1.0, handletextpad=0.4)
+    ax_b.legend(loc="upper right", frameon=False, fontsize=8, handlelength=1.0, handletextpad=0.4)
     ax_b.text(-0.10, 1.02, "B", transform=ax_b.transAxes, fontsize=11, fontweight="bold", va="bottom")
 
     return fig

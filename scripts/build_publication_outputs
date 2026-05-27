@@ -32,6 +32,9 @@ run_py code/figure_1_site_map.py
 run_py code/figure_2_habitat_eelgrass_size.py
 run_py code/figure_3_basin_eelgrass_encounter_rate.py
 run_py code/figure_4_shorezone.py
+run_py scripts/tables/build_settlement_experiment_table.py
+run_py scripts/analysis/build_settlement_stats_outputs.py
+run_py code/figure_5_settlement_experiments.py
 run_py code/supplemental_figure_1_effort_basin_map.py
 run_py code/supplemental_figure_2_length_by_habitat_eelgrass_status.py
 run_py code/supplemental_figure_3_continuous_eelgrass_map.py
@@ -40,6 +43,7 @@ run_py code/supplemental_figure_5_survey_statistical_summary.py
 
 # Supplemental statistical tables
 run_py scripts/tables/build_supplemental_statistical_tables.py
+run_py scripts/tables/build_supplemental_table_figures.py
 run_py scripts/tables/build_doc_friendly_supplemental_tables.py
 
 echo

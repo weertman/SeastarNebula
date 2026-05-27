@@ -15,6 +15,8 @@ import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
 import seaborn as sns
+from mpl_toolkits.axes_grid1.inset_locator import inset_axes
+from PIL import Image
 
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(PROJECT_ROOT / "code"))
@@ -29,13 +31,14 @@ QC_DIR = OUTPUT_DIR / "qc"
 
 COUNT_FILE = DATA_DIR / "PycnoCountCLean_12_31_2025.csv"
 LENGTH_FILE = DATA_DIR / "PycnoLengthCLean_12_31_2025.csv"
+PANEL_A_INSET_IMAGE = PROJECT_ROOT / "DSC09622.jpg"
 
 EELGRASS_COLORS = {
     "Eelgrass at site": "#28C340",
     "No eelgrass at site": "#A12CB3",
 }
 SUBSTRATE_ORDER = ["Soft Bottom", "Eelgrass", "Artificial Reef", "Kelp Forest", "Natural Reef", "Sponge Garden"]
-SUBSTRATE_LABELS = ["Soft\nbottom", "Eelgrass", "Artificial\nreef", "Kelp\nforest", "Natural\nreef", "Sponge\ngarden"]
+SUBSTRATE_LABELS = ["Soft Bottom", "Eelgrass", "Artificial Reef", "Kelp Forest", "Natural Reef", "Sponge Garden"]
 EELGRASS_ORDER = ["Eelgrass at site", "No eelgrass at site"]
 PANEL_A_HABITATS = set(SUBSTRATE_ORDER)
 
@@ -121,6 +124,46 @@ def write_qc(panel_a: pd.DataFrame, panel_b: pd.DataFrame):
     panel_b.to_csv(QC_DIR / "Fig2_panel_B_plot_data.csv", index=False)
 
 
+def add_panel_a_photo_inset(ax) -> None:
+    """Add the eelgrass/*Pycnopodia* photograph to the upper-right of Panel A."""
+    if not PANEL_A_INSET_IMAGE.exists():
+        raise FileNotFoundError(f"Panel A inset image not found: {PANEL_A_INSET_IMAGE}")
+
+    with Image.open(PANEL_A_INSET_IMAGE) as image:
+        # Use the full photograph, preserving the original aspect ratio.
+        inset_image = np.asarray(image.convert("RGB"))
+
+    inset = inset_axes(
+        ax,
+        width="73%",
+        height="48%",
+        loc="upper right",
+        bbox_to_anchor=(0, -0.095, 1, 1),
+        bbox_transform=ax.transAxes,
+        borderpad=0.55,
+    )
+    inset.imshow(inset_image)
+    inset.text(
+        0.97,
+        0.05,
+        "Adam Obaza",
+        transform=inset.transAxes,
+        ha="right",
+        va="bottom",
+        color="white",
+        alpha=0.62,
+        fontsize=7,
+        fontstyle="italic",
+    )
+    inset.set_xticks([])
+    inset.set_yticks([])
+    inset.set_zorder(10)
+    for spine in inset.spines.values():
+        spine.set_visible(True)
+        spine.set_color("white")
+        spine.set_linewidth(1.1)
+
+
 def make_figure(panel_a: pd.DataFrame, panel_b: pd.DataFrame) -> plt.Figure:
     setup_style()
     fig, axes = plt.subplots(
@@ -188,13 +231,15 @@ def make_figure(panel_a: pd.DataFrame, panel_b: pd.DataFrame) -> plt.Figure:
             )
 
     ax_a.set_ylim(top=max_annotation_y * 1.18 if max_annotation_y > 0 else None)
-    ax_a.set_xticks(x_centers, labels=SUBSTRATE_LABELS)
+    ax_a.set_xticks(x_centers)
+    ax_a.set_xticklabels(SUBSTRATE_LABELS, rotation=30, ha="right", rotation_mode="anchor")
     ax_a.set_xlabel("")
-    ax_a.set_ylabel("Encounter rate (Pycnopodia hr$^{-1}$)")
-    ax_a.tick_params(axis="x", rotation=0, bottom=True, length=3.5, width=0.8, color="#333333")
+    ax_a.set_ylabel("Encounter rate ($\\it{Pycnopodia}$ hr$^{-1}$)")
+    ax_a.tick_params(axis="x", bottom=True, length=3.5, width=0.8, color="#333333")
     ax_a.tick_params(axis="y", left=True, length=3.5, width=0.8, color="#333333")
     ax_a.text(0.02, 0.96, "A", transform=ax_a.transAxes, fontsize=11, fontweight="bold", va="top")
     ax_a.spines[["top", "right"]].set_visible(False)
+    add_panel_a_photo_inset(ax_a)
     if ax_a.get_legend() is not None:
         ax_a.get_legend().remove()
 

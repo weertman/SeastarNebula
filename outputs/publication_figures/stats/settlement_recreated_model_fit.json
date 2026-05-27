@@ -1,0 +1,98 @@
+[
+  {
+    "model": "exp4_72hr_brown_vs_green_intercept",
+    "source_table": "Exp4_sett_72hr",
+    "status": "fit",
+    "n_obs": 4,
+    "df_model": 0.0,
+    "df_resid": 3.0,
+    "deviance": 8.238646073790626,
+    "null_deviance": 8.238646073790632,
+    "aic": 16.40791107128882,
+    "reference": "Jason R transcript p = 0.00338"
+  },
+  {
+    "model": "exp5_all_treat_plus_team",
+    "source_table": "Exp5_sett",
+    "status": "fit",
+    "n_obs": 30,
+    "df_model": 11.0,
+    "df_resid": 18.0,
+    "deviance": 71.07327624118449,
+    "null_deviance": 183.76208399210557,
+    "aic": 166.7422193641812,
+    "reference": "Jason R transcript teamKGB p = 0.00114"
+  },
+  {
+    "model": "exp5_no_kgb_treat_plus_team",
+    "source_table": "Exp5_sett_noKGB",
+    "status": "fit",
+    "n_obs": 25,
+    "df_model": 10.0,
+    "df_resid": 14.0,
+    "deviance": 54.158442902807586,
+    "null_deviance": 155.181566620783,
+    "aic": 136.2150809261234,
+    "reference": "Jason R transcript no-KGB treatment model"
+  },
+  {
+    "model": "exp1_settlement_by_treat",
+    "source_table": "Exp1_sett",
+    "status": "fit",
+    "n_obs": 9,
+    "df_model": 2.0,
+    "df_resid": 6.0,
+    "deviance": 4.7519605368130104,
+    "null_deviance": 84.57256023952095,
+    "aic": 22.198639415263912,
+    "reference": "Jason R transcript Exp1 settlement model"
+  },
+  {
+    "model": "exp1_attachment_by_treat",
+    "source_table": "Exp1_sett",
+    "status": "fit",
+    "n_obs": 9,
+    "df_model": 2.0,
+    "df_resid": 6.0,
+    "deviance": 9.22836185060547,
+    "null_deviance": 61.878995099749,
+    "aic": 34.14091882926426,
+    "reference": "Jason R transcript Exp1 attachment model"
+  },
+  {
+    "model": "exp1_attached_settled_by_treat",
+    "source_table": "Exp1_sett",
+    "status": "fit",
+    "n_obs": 9,
+    "df_model": 2.0,
+    "df_resid": 6.0,
+    "deviance": 10.309748172523914,
+    "null_deviance": 91.38990787262239,
+    "aic": 34.38513617389677,
+    "reference": "Jason R transcript Exp1 attached+settled model"
+  },
+  {
+    "model": "exp2_settlement_by_treat",
+    "source_table": "Exp2_sett",
+    "status": "fit",
+    "n_obs": 12,
+    "df_model": 3.0,
+    "df_resid": 8.0,
+    "deviance": 14.289699344544342,
+    "null_deviance": 105.14568962911602,
+    "aic": 44.60296106623956,
+    "reference": "Jason R transcript Exp2 treatment model"
+  },
+  {
+    "model": "exp3_settlement_by_cue",
+    "source_table": "Exp3_sett",
+    "status": "fit",
+    "n_obs": 9,
+    "df_model": 2.0,
+    "df_resid": 6.0,
+    "deviance": 2.572304273040619,
+    "null_deviance": 9.577205361115244,
+    "aic": 31.24303483017939,
+    "reference": "Jason R transcript Exp3 cue model"
+  }
+]

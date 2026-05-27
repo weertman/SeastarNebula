@@ -254,17 +254,18 @@ def add_scale_bar(ax, *, length_km: float = 50.0, mean_lat: float):
 
 
 def add_north_arrow(ax):
-    """Add a simple north arrow in the upper-right map corner."""
+    """Add a simple north arrow in the upper-left map corner."""
+    x = 0.075
     ax.annotate(
         "",
-        xy=(0.935, 0.955),
-        xytext=(0.935, 0.875),
+        xy=(x, 0.955),
+        xytext=(x, 0.875),
         xycoords="axes fraction",
         arrowprops={"facecolor": "black", "edgecolor": "black", "width": 2.0, "headwidth": 9.0, "headlength": 10.0},
         zorder=10,
     )
     ax.text(
-        0.935,
+        x,
         0.965,
         "N",
         transform=ax.transAxes,
@@ -275,6 +276,44 @@ def add_north_arrow(ax):
         color="black",
         zorder=10,
     )
+
+
+def add_context_inset(ax, main_bounds_lonlat: tuple[float, float, float, float]):
+    """Add a small West Coast context map with the main map extent outlined."""
+    inset = ax.inset_axes([0.710, 0.740, 0.285, 0.255], zorder=11)
+    inset.set_facecolor("white")
+
+    # Broad west-coast context from California to British Columbia. CARTO tiles keep
+    # the inset visually consistent with the main map without adding labels.
+    context_bounds = (-132.0, -116.0, 32.0, 55.0)
+    basemap, basemap_extent = load_carto_basemap(context_bounds, zoom=4)
+    inset.imshow(basemap, extent=basemap_extent, origin="upper", zorder=1)
+
+    min_lon, max_lon, min_lat, max_lat = main_bounds_lonlat
+    rect_minx, rect_miny = lonlat_to_mercator(min_lon, min_lat)
+    rect_maxx, rect_maxy = lonlat_to_mercator(max_lon, max_lat)
+    inset.add_patch(Rectangle(
+        (float(rect_minx), float(rect_miny)),
+        float(rect_maxx - rect_minx),
+        float(rect_maxy - rect_miny),
+        facecolor="none",
+        edgecolor="#666666",
+        linewidth=0.8,
+        alpha=0.65,
+        zorder=4,
+    ))
+
+    inset_minx, inset_miny = lonlat_to_mercator(context_bounds[0], context_bounds[2])
+    inset_maxx, inset_maxy = lonlat_to_mercator(context_bounds[1], context_bounds[3])
+    inset.set_xlim(float(inset_minx), float(inset_maxx))
+    inset.set_ylim(float(inset_miny), float(inset_maxy))
+    inset.set_xticks([])
+    inset.set_yticks([])
+    for spine in inset.spines.values():
+        spine.set_visible(True)
+        spine.set_linewidth(0.5)
+        spine.set_edgecolor("#999999")
+    return inset
 
 
 def make_figure(plot_df: pd.DataFrame) -> plt.Figure:
@@ -347,6 +386,7 @@ def make_figure(plot_df: pd.DataFrame) -> plt.Figure:
 
     add_scale_bar(ax, length_km=50, mean_lat=float(plot_df["Lat"].mean()))
     add_north_arrow(ax)
+    add_context_inset(ax, bounds_lonlat)
 
     rate_values = [0, 1, 5, 15, 30, max_mean_rate]
     rate_values = sorted(set(round(rate, 1) for rate in rate_values if rate <= max_mean_rate or np.isclose(rate, max_mean_rate)))
@@ -363,7 +403,7 @@ def make_figure(plot_df: pd.DataFrame) -> plt.Figure:
         Patch(facecolor=STARMEADOW_COLORS["eelgrass"], edgecolor="black", label="Eelgrass recorded"),
         Patch(facecolor=STARMEADOW_COLORS["no eelgrass"], edgecolor="black", label="No eelgrass recorded"),
         Line2D([], [], linestyle="", label=""),
-        Line2D([], [], linestyle="", label="Mean encounter rate (Pycno hr$^{-1}$)"),
+        Line2D([], [], linestyle="", label="Mean encounter rate\n($\\it{Pycnopodia}$ hr$^{-1}$)"),
         *size_handles,
     ]
     legend = ax.legend(

@@ -1,0 +1,5 @@
+experiment_number,fertilization_date,cross,rearing_temp_c,exposure_date_dpf,treatments,reps_per_treatment,larvae_per_rep,exposure_volume_ml
+1,01/26/23,1F x 3M (all wild),9-11 (ambient),85,Coralline algae; eelgrass leaves; MFSW,3,15,150
+2,02/08/24,4F x 7M (all F1),12,47,Coralline algae; eelgrass leaves; eelgrass stems; eelgrass rhizomes,3,15,150
+3,03/06/25 & 03/10/25,4M x 7F (wild and F1),15,60 & 56,"Coralline algae, eelgrass leaves, necrotic eelgrass leaves, simulated wrack, eelgrass seedlings",5,15,75
+4,02/19/24,1M (wild) x 1F (F1),12,73,"Choice: 50% eelgrass leaves, 50 % necrotic eelgrass leaves",4,9,75

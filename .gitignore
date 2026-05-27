@@ -41,6 +41,7 @@ run_all_output.log
 logs/
 .hermes/
 emails/
+tmp_from_jason/
 
 # -----------------------------------------------------------------------------
 # Local archives and opaque bundles
@@ -127,6 +128,7 @@ outputs/publication_figures/submission/*
 !outputs/publication_figures/submission/Fig2.tif
 !outputs/publication_figures/submission/Fig3.tif
 !outputs/publication_figures/submission/Fig4.tif
+!outputs/publication_figures/submission/Fig5.tif
 !outputs/publication_figures/submission/S1_Fig.tif
 !outputs/publication_figures/submission/S2_Fig.tif
 !outputs/publication_figures/submission/S3_Fig.tif
@@ -143,6 +145,8 @@ outputs/publication_figures/sources/*
 !outputs/publication_figures/sources/Fig3_basin_eelgrass_encounter_rate_draft.png
 !outputs/publication_figures/sources/Fig4_shorezone_draft.pdf
 !outputs/publication_figures/sources/Fig4_shorezone_draft.png
+!outputs/publication_figures/sources/Fig5_settlement_experiments.pdf
+!outputs/publication_figures/sources/Fig5_settlement_experiments.png
 !outputs/publication_figures/sources/S1_Fig_effort_basin_map_draft.pdf
 !outputs/publication_figures/sources/S1_Fig_effort_basin_map_draft.png
 !outputs/publication_figures/sources/S2_length_distribution_by_habitat_eelgrass_status_draft.pdf
@@ -165,6 +169,9 @@ outputs/publication_figures/stats/*
 !outputs/publication_figures/stats/diver_stats_manifest.json
 !outputs/publication_figures/stats/diver_stats_report.md
 !outputs/publication_figures/stats/diver_length_distribution_shape_report.md
+!outputs/publication_figures/stats/settlement_*.csv
+!outputs/publication_figures/stats/settlement_*.json
+!outputs/publication_figures/stats/settlement_*.md
 
 # Supplemental statistical tables: keep canonical CSV/markdown and optional PDF;
 # ignore DOCX/HTML/TSV/copy-paste working products unless explicitly submitted.
@@ -181,6 +188,13 @@ outputs/publication_figures/supplemental_tables/*
 !outputs/publication_figures/supplemental_tables/table_s7c_shorezone_eelgrass_agreement_tests.csv
 !outputs/publication_figures/supplemental_tables/supplemental_statistical_tables.md
 !outputs/publication_figures/supplemental_tables/supplemental_statistical_tables_doc_friendly.pdf
+!outputs/publication_figures/supplemental_tables/table_settlement_experimental_details.csv
+!outputs/publication_figures/supplemental_tables/table_settlement_experimental_details.md
+!outputs/publication_figures/supplemental_tables/table_figures/
+!outputs/publication_figures/supplemental_tables/table_figures/*.png
+!outputs/publication_figures/supplemental_tables/table_figures/*.pdf
+!outputs/publication_figures/supplemental_tables/table_figures/*.tif
+!outputs/publication_figures/supplemental_tables/table_figures/README.md
 
 # Internal/generated publication subdirectories
 outputs/publication_figures/qc/
