@@ -210,8 +210,8 @@ def main():
     write_qc(plot_data, summary)
 
     fig = make_figure(summary)
-    png = SOURCE_DIR / "Fig3_basin_eelgrass_encounter_rate_draft.png"
-    pdf = SOURCE_DIR / "Fig3_basin_eelgrass_encounter_rate_draft.pdf"
+    png = SOURCE_DIR / "Fig3_basin_eelgrass_encounter_rate.png"
+    pdf = SOURCE_DIR / "Fig3_basin_eelgrass_encounter_rate.pdf"
     tif = SUBMISSION_DIR / "Fig3.tif"
     fig.savefig(png, dpi=300, facecolor="white", bbox_inches="tight", pad_inches=0.02)
     fig.savefig(pdf, facecolor="white", bbox_inches="tight", pad_inches=0.02)

@@ -1,5 +1,5 @@
 """
-Shared utilities for the Star Meadow analysis project.
+Shared utilities for the SeastarNebula analysis project.
 """
 
 from pathlib import Path

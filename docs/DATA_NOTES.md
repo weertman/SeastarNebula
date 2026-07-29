@@ -1,4 +1,4 @@
-# StarMeadow Data Notes
+# SeastarNebula Data Notes
 
 Last updated: 2026-05-06.
 

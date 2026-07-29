@@ -3,7 +3,7 @@ set -euo pipefail
 
 REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 CONDA_BIN="${CONDA_BIN:-/home/weertman/miniforge3/bin/conda}"
-ENV_NAME="${ENV_NAME:-star_meadow}"
+ENV_NAME="${ENV_NAME:-seastar_nebula}"
 
 if [[ ! -x "$CONDA_BIN" ]]; then
   echo "Error: conda not found at $CONDA_BIN" >&2
@@ -24,9 +24,6 @@ cd "$REPO_ROOT"
 run_py code/diver_only_stats_for_report.py
 run_py code/length_distribution_shape_stats_for_report.py
 
-# ShoreZone statistical summary used by manuscript tables/text
-run_py scripts/analysis/shorezone_stats_for_report.py
-
 # Main and supplemental figures
 run_py code/figure_1_site_map.py
 run_py code/figure_2_habitat_eelgrass_size.py
@@ -35,11 +32,14 @@ run_py code/figure_4_shorezone.py
 run_py scripts/tables/build_settlement_experiment_table.py
 run_py scripts/analysis/build_settlement_stats_outputs.py
 run_py code/figure_5_settlement_experiments.py
-run_py code/supplemental_figure_1_effort_basin_map.py
+run_py code/supplemental_figure_1_survey_statistical_summary.py
 run_py code/supplemental_figure_2_length_by_habitat_eelgrass_status.py
-run_py code/supplemental_figure_3_continuous_eelgrass_map.py
-run_py code/supplemental_figure_4_shorezone_vs_diver_eelgrass.py
-run_py code/supplemental_figure_5_survey_statistical_summary.py
+run_py code/supplemental_figure_3_shorezone_vs_diver_eelgrass.py
+run_py code/supplemental_figure_4_continuous_eelgrass_map.py
+run_py code/supplemental_figure_5_effort_basin_map.py
+
+# ShoreZone statistical summary consumes QC outputs from Fig 4, S3, and S4.
+run_py scripts/analysis/shorezone_stats_for_report.py
 
 # Supplemental statistical tables
 run_py scripts/tables/build_supplemental_statistical_tables.py

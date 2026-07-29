@@ -89,7 +89,7 @@ EXP4_TIME_COLORS = {
 
 
 def setup_style() -> None:
-    """Apply the current StarMeadow publication figure style."""
+    """Apply the current SeastarNebula publication figure style."""
     mpl.rcParams.update({
         "font.family": "Liberation Sans",
         "font.size": 9,
@@ -287,6 +287,41 @@ def _center_crop_to_aspect(image: Image.Image, aspect: float) -> Image.Image:
     return image.crop((0, top, width, top + new_height))
 
 
+def _zoomed_out_crop(
+    image: Image.Image,
+    *,
+    aspect: float,
+    scale: float,
+    upward_shift: float,
+) -> Image.Image:
+    """Return a subtly zoomed-out, upward-shifted crop at the target aspect."""
+    image = image.convert("RGB")
+    target_width = image.width
+    target_height = int(round(target_width / aspect))
+    scaled = image.resize(
+        (int(round(image.width * scale)), int(round(image.height * scale))),
+        Image.Resampling.LANCZOS,
+    )
+
+    crop_top = max(
+        0,
+        (scaled.height - target_height) // 2
+        + int(round(target_height * upward_shift)),
+    )
+    crop_top = min(crop_top, max(0, scaled.height - target_height))
+    cropped = np.asarray(scaled.crop((0, crop_top, scaled.width, crop_top + target_height)))
+
+    horizontal_padding = target_width - scaled.width
+    left_padding = horizontal_padding // 2
+    right_padding = horizontal_padding - left_padding
+    padded = np.pad(
+        cropped,
+        ((0, 0), (left_padding, right_padding), (0, 0)),
+        mode="edge",
+    )
+    return Image.fromarray(padded)
+
+
 def _add_photo_strip(ax, image_paths: list[Path]) -> None:
     """Add a full-width strip of settlement photos as panel E."""
     ax.set_axis_off()
@@ -308,7 +343,17 @@ def _add_photo_strip(ax, image_paths: list[Path]) -> None:
         x0 = i * (thumb_width + gap)
         thumb_ax = ax.inset_axes([x0, 0.17, thumb_width, 0.82])
         with Image.open(image_path) as image:
-            thumbnail = np.asarray(_center_crop_to_aspect(image, aspect=1.18))
+            if i == 3:
+                thumbnail = np.asarray(
+                    _zoomed_out_crop(
+                        image,
+                        aspect=1.18,
+                        scale=0.96,
+                        upward_shift=0.05,
+                    )
+                )
+            else:
+                thumbnail = np.asarray(_center_crop_to_aspect(image, aspect=1.18))
         thumb_ax.imshow(thumbnail)
         thumb_ax.text(
             0.04,

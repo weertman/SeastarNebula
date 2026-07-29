@@ -5,8 +5,9 @@ import numpy as np
 import pandas as pd
 import matplotlib.pyplot as plt
 from matplotlib.lines import Line2D
+from PIL import Image
 
-ROOT = Path('/home/weertman/Documents/StarMeadow')
+ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / 'outputs' / 'publication_figures'
 STATS = OUT / 'stats'
 FIGDIR = OUT / 'sources'
@@ -168,18 +169,22 @@ fig.suptitle('Supplemental statistical summary of survey analyses', fontsize=14,
 fig.text(0.01, 0.004, 'Dashed forest-plot lines indicate no association (IRR = 1). Primary count model is NB + basin + habitat; sparse Sponge Garden term omitted from Panel B. Length p/q values use site-label permutation tests.', fontsize=7.5, color=DARK)
 fig.subplots_adjust(left=0.28, right=0.78, top=0.94, bottom=0.08)
 
-png = FIGDIR / 'S5_survey_statistical_summary.png'
-pdf = FIGDIR / 'S5_survey_statistical_summary.pdf'
-tif = SUBDIR / 'S5_Fig.tif'
+png = FIGDIR / 'S1_survey_statistical_summary.png'
+pdf = FIGDIR / 'S1_survey_statistical_summary.pdf'
+tif = SUBDIR / 'S1_Fig.tif'
 fig.savefig(png, dpi=300, bbox_inches='tight')
 fig.savefig(pdf, bbox_inches='tight')
-fig.savefig(tif, dpi=300, bbox_inches='tight', pil_kwargs={'compression': 'tiff_lzw'})
+with Image.open(png) as source_image:
+    rgba = source_image.convert('RGBA')
+    rgb = Image.new('RGB', rgba.size, 'white')
+    rgb.paste(rgba, mask=rgba.getchannel('A'))
+    rgb.save(tif, format='TIFF', compression='tiff_lzw', dpi=(300, 300))
 plt.close(fig)
 
 # QC outputs
-site[['model_name', 'label', 'family', 'irr', 'irr_ci_low', 'irr_ci_high', 'p_value']].to_csv(QCDIR / 'S5_panel_A_count_model_eelgrass_forest.csv', index=False)
-m4[['term', 'label', 'group', 'irr', 'irr_ci_low', 'irr_ci_high', 'p_value']].to_csv(QCDIR / 'S5_panel_B_primary_model_terms.csv', index=False)
-length[['comparison', 'label', 'ks_d', 'ks_site_permutation_p', 'ks_site_permutation_fdr_q', 'sparse_flag']].to_csv(QCDIR / 'S5_panel_C_length_shape_contrasts.csv', index=False)
+site[['model_name', 'label', 'family', 'irr', 'irr_ci_low', 'irr_ci_high', 'p_value']].to_csv(QCDIR / 'S1_panel_A_count_model_eelgrass_forest.csv', index=False)
+m4[['term', 'label', 'group', 'irr', 'irr_ci_low', 'irr_ci_high', 'p_value']].to_csv(QCDIR / 'S1_panel_B_primary_model_terms.csv', index=False)
+length[['comparison', 'label', 'ks_d', 'ks_site_permutation_p', 'ks_site_permutation_fdr_q', 'sparse_flag']].to_csv(QCDIR / 'S1_panel_C_length_shape_contrasts.csv', index=False)
 print(png)
 print(pdf)
 print(tif)

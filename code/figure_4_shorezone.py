@@ -302,8 +302,8 @@ def main():
     _, panel_b_summary = load_panel_b()
     fig = make_figure(panel_a, panel_b_summary)
 
-    png = SOURCE_DIR / "Fig4_shorezone_draft.png"
-    pdf = SOURCE_DIR / "Fig4_shorezone_draft.pdf"
+    png = SOURCE_DIR / "Fig4_shorezone.png"
+    pdf = SOURCE_DIR / "Fig4_shorezone.pdf"
     tif = SUBMISSION_DIR / "Fig4.tif"
     fig.savefig(png, dpi=300, facecolor="white", bbox_inches="tight", pad_inches=0.02)
     fig.savefig(pdf, facecolor="white", bbox_inches="tight", pad_inches=0.02)

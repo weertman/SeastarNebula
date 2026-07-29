@@ -3,7 +3,7 @@ from pathlib import Path
 import html
 import pandas as pd
 
-ROOT = Path('/home/weertman/Documents/StarMeadow')
+ROOT = Path(__file__).resolve().parents[2]
 SUPP = ROOT / 'outputs' / 'publication_figures' / 'supplemental_tables'
 OUT_HTML = SUPP / 'supplemental_statistical_tables_doc_friendly.html'
 OUT_TSV = SUPP / 'supplemental_statistical_tables_doc_friendly.tsv'

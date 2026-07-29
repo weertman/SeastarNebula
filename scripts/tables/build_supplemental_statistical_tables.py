@@ -3,7 +3,7 @@ from pathlib import Path
 import pandas as pd
 import numpy as np
 
-ROOT = Path('/home/weertman/Documents/StarMeadow')
+ROOT = Path(__file__).resolve().parents[2]
 STATS = ROOT / 'outputs' / 'publication_figures' / 'stats'
 SHORE = ROOT / 'outputs' / 'publication_figures' / 'qc' / 'shorezone_report_stats'
 OUT = ROOT / 'outputs' / 'publication_figures' / 'supplemental_tables'
@@ -230,7 +230,7 @@ table_s7b = pd.DataFrame({
     'Statistic': [fmt_num(v,2) for v in tests['statistic']],
     'p': [fmt_p(v) for v in tests['p_value']],
 })
-agree = pd.read_csv(SHORE / 'shorezone_s4_agreement_tests.csv')
+agree = pd.read_csv(SHORE / 'shorezone_s3_agreement_tests.csv')
 agree = agree.sort_values('p_value')
 table_s7c = pd.DataFrame({
     'Agreement contrast': agree['contrast'],

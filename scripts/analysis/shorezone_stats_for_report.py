@@ -173,27 +173,27 @@ def main() -> None:
     tests_df = pd.DataFrame(tests)
     tests_df.to_csv(OUT / "shorezone_fig4b_tests.csv", index=False)
 
-    # S3/S4 ShoreZone eelgrass summaries.
-    s3 = pd.read_csv(PUB_QC / "S3_Fig_continuous_eelgrass_encounter_map_summary.csv")
-    s3.to_csv(OUT / "shorezone_s3_status_summary.csv", index=False)
+    # S4 map status summary and S3 classification-agreement statistics.
+    s4_status = pd.read_csv(PUB_QC / "S4_Fig_continuous_eelgrass_encounter_map_summary.csv")
+    s4_status.to_csv(OUT / "shorezone_s4_status_summary.csv", index=False)
 
-    s4_counts = pd.read_csv(PUB_QC / "S4_shorezone_vs_diver_eelgrass_count_table.csv", index_col=0)
-    s4_rates = pd.read_csv(PUB_QC / "S4_shorezone_vs_diver_eelgrass_rate_summary.csv")
-    s4_binary = pd.read_csv(PUB_QC / "S4_shorezone_vs_diver_eelgrass_binary_summary.csv")
-    table_3x2 = s4_counts.values
+    s3_counts = pd.read_csv(PUB_QC / "S3_shorezone_vs_diver_eelgrass_count_table.csv", index_col=0)
+    s3_rates = pd.read_csv(PUB_QC / "S3_shorezone_vs_diver_eelgrass_rate_summary.csv")
+    s3_binary = pd.read_csv(PUB_QC / "S3_shorezone_vs_diver_eelgrass_binary_summary.csv")
+    table_3x2 = s3_counts.values
     chi2, chi_p, dof, expected = chi2_contingency(table_3x2)
     # binary table: rows ShoreZone any absent/present, cols diver absent/present
-    absent = s4_counts.loc["Eelgrass: absent"].values
-    present = s4_counts.loc[["Eelgrass: continuous", "Eelgrass: patchy"]].sum(axis=0).values
+    absent = s3_counts.loc["Eelgrass: absent"].values
+    present = s3_counts.loc[["Eelgrass: continuous", "Eelgrass: patchy"]].sum(axis=0).values
     binary_table = np.vstack([absent, present])
     oddsratio, fisher_p = fisher_exact(binary_table)
     n_binary = binary_table.sum()
     phi = np.sqrt(chi2_contingency(binary_table)[0] / n_binary)
-    s4_tests = pd.DataFrame([
+    s3_tests = pd.DataFrame([
         {"contrast": "shorezone_three_category_by_diver_binary", "test": "chi-square", "statistic": chi2, "df": dof, "p_value": chi_p, "effect": "Cramers_V", "effect_value": np.sqrt(chi2 / (table_3x2.sum() * (min(table_3x2.shape)-1)))},
         {"contrast": "shorezone_any_eelgrass_by_diver_binary", "test": "Fisher exact", "statistic": oddsratio, "df": np.nan, "p_value": fisher_p, "effect": "phi", "effect_value": phi},
     ])
-    s4_tests.to_csv(OUT / "shorezone_s4_agreement_tests.csv", index=False)
+    s3_tests.to_csv(OUT / "shorezone_s3_agreement_tests.csv", index=False)
 
     # Draft prose.
     ms = model_summary.iloc[0]
@@ -209,12 +209,12 @@ def main() -> None:
     protected_test = tests_df[tests_df.contrast == "protected_or_very_protected_vs_other_exposure"].iloc[0]
     cont_test = tests_df[tests_df.contrast == "continuous_eelgrass_vs_other_zos"].iloc[0]
     prot_cont_test = tests_df[tests_df.contrast == "protected_continuous_eelgrass_vs_all_other"].iloc[0]
-    s4_chi = s4_tests.iloc[0]
-    s4_fisher = s4_tests.iloc[1]
+    s3_chi = s3_tests.iloc[0]
+    s3_fisher = s3_tests.iloc[1]
 
     report = f"""# Draft ShoreZone methods, statistical analysis, and quantitative results
 
-Generated from live StarMeadow analysis outputs in `outputs/15_shorezone_site_analysis/`, `outputs/16_shorezone_recovery_analysis/`, and `outputs/publication_figures/qc/shorezone_report_stats/`.
+Generated from live SeastarNebula analysis outputs in `outputs/15_shorezone_site_analysis/`, `outputs/16_shorezone_recovery_analysis/`, and `outputs/publication_figures/qc/shorezone_report_stats/`.
 
 ## Methods: ShoreZone spatial covariates
 
@@ -236,7 +236,7 @@ Permutation importance indicated that mapped continuous eelgrass was the stronge
 
 The figure-level protected-exposure and continuous-eelgrass summary showed that the highest site-level encounter rates occurred at sites that were both protected or very protected and mapped as continuous ShoreZone eelgrass. Protected or very protected sites with continuous eelgrass had a mean encounter rate of {prot_cont_row.mean_encounter_rate:.2f} ± {prot_cont_row.se_encounter_rate:.2f} SE individuals hr⁻¹ ({int(prot_cont_row.sites)} sites), compared with {prot_other_row.mean_encounter_rate:.2f} ± {prot_other_row.se_encounter_rate:.2f} at protected or very protected sites without mapped continuous eelgrass ({int(prot_other_row.sites)} sites), {other_cont_row.mean_encounter_rate:.2f} ± {other_cont_row.se_encounter_rate:.2f} at other-exposure sites with continuous eelgrass ({int(other_cont_row.sites)} sites), and {other_other_row.mean_encounter_rate:.2f} ± {other_other_row.se_encounter_rate:.2f} at other-exposure sites without continuous eelgrass ({int(other_other_row.sites)} sites). Across all sites, protected or very protected exposure had higher encounter rates than other exposure ({protected_test.test}, U = {protected_test.statistic:.1f}, {fmt_p(protected_test.p_value)}), and continuous ShoreZone eelgrass sites had higher encounter rates than sites without continuous mapped eelgrass ({cont_test.test}, U = {cont_test.statistic:.1f}, {fmt_p(cont_test.p_value)}). The combined protected-continuous-eelgrass group was also higher than all other ShoreZone combinations ({prot_cont_test.test}, U = {prot_cont_test.statistic:.1f}, {fmt_p(prot_cont_test.p_value)}). These contrasts support the visual pattern in Fig 4B while preserving the exploratory status of the ShoreZone analysis.
 
-The ShoreZone eelgrass categories were only partially concordant with human diver-recorded eelgrass categories. Among sites with a known ShoreZone Zostera category, divers recorded eelgrass at {int(s4_counts.loc['Eelgrass: continuous', 'Eelgrass recorded by divers'])} of {int(s4_counts.loc['Eelgrass: continuous'].sum())} sites mapped as continuous ShoreZone eelgrass ({s4_rates.loc[s4_rates.ShoreZoneCategory=='Eelgrass: continuous','diver_eelgrass_fraction'].iloc[0]*100:.1f}%), {int(s4_counts.loc['Eelgrass: patchy', 'Eelgrass recorded by divers'])} of {int(s4_counts.loc['Eelgrass: patchy'].sum())} sites mapped as patchy eelgrass ({s4_rates.loc[s4_rates.ShoreZoneCategory=='Eelgrass: patchy','diver_eelgrass_fraction'].iloc[0]*100:.1f}%), and {int(s4_counts.loc['Eelgrass: absent', 'Eelgrass recorded by divers'])} of {int(s4_counts.loc['Eelgrass: absent'].sum())} sites mapped as absent eelgrass ({s4_rates.loc[s4_rates.ShoreZoneCategory=='Eelgrass: absent','diver_eelgrass_fraction'].iloc[0]*100:.1f}%). The three-category ShoreZone-by-diver table showed a significant association (χ² = {s4_chi.statistic:.2f}, df = {int(s4_chi.df)}, {fmt_p(s4_chi.p_value)}, Cramér's V = {s4_chi.effect_value:.2f}). When ShoreZone continuous and patchy eelgrass were collapsed into a binary any-eelgrass class, agreement between ShoreZone and diver categories was 67.3% with sensitivity 59.4% and specificity 70.8% relative to diver-recorded eelgrass; the binary association was also significant (Fisher's exact test, odds ratio = {s4_fisher.statistic:.2f}, {fmt_p(s4_fisher.p_value)}). These results indicate that ShoreZone Zostera categories capture a meaningful eelgrass gradient but do not perfectly match diver-observed eelgrass at the survey sites.
+The ShoreZone eelgrass categories were only partially concordant with human diver-recorded eelgrass categories. Among sites with a known ShoreZone Zostera category, divers recorded eelgrass at {int(s3_counts.loc['Eelgrass: continuous', 'Eelgrass recorded by divers'])} of {int(s3_counts.loc['Eelgrass: continuous'].sum())} sites mapped as continuous ShoreZone eelgrass ({s3_rates.loc[s3_rates.ShoreZoneCategory=='Eelgrass: continuous','diver_eelgrass_fraction'].iloc[0]*100:.1f}%), {int(s3_counts.loc['Eelgrass: patchy', 'Eelgrass recorded by divers'])} of {int(s3_counts.loc['Eelgrass: patchy'].sum())} sites mapped as patchy eelgrass ({s3_rates.loc[s3_rates.ShoreZoneCategory=='Eelgrass: patchy','diver_eelgrass_fraction'].iloc[0]*100:.1f}%), and {int(s3_counts.loc['Eelgrass: absent', 'Eelgrass recorded by divers'])} of {int(s3_counts.loc['Eelgrass: absent'].sum())} sites mapped as absent eelgrass ({s3_rates.loc[s3_rates.ShoreZoneCategory=='Eelgrass: absent','diver_eelgrass_fraction'].iloc[0]*100:.1f}%). The three-category ShoreZone-by-diver table showed a significant association (χ² = {s3_chi.statistic:.2f}, df = {int(s3_chi.df)}, {fmt_p(s3_chi.p_value)}, Cramér's V = {s3_chi.effect_value:.2f}). When ShoreZone continuous and patchy eelgrass were collapsed into a binary any-eelgrass class, agreement between ShoreZone and diver categories was 67.3% with sensitivity 59.4% and specificity 70.8% relative to diver-recorded eelgrass; the binary association was also significant (Fisher's exact test, odds ratio = {s3_fisher.statistic:.2f}, {fmt_p(s3_fisher.p_value)}). These results indicate that ShoreZone Zostera categories capture a meaningful eelgrass gradient but do not perfectly match diver-observed eelgrass at the survey sites.
 
 ## Tables generated for verification
 
@@ -244,8 +244,8 @@ The ShoreZone eelgrass categories were only partially concordant with human dive
 - `outputs/publication_figures/qc/shorezone_report_stats/shorezone_top_prediction_loss_features.csv`
 - `outputs/publication_figures/qc/shorezone_report_stats/shorezone_fig4b_group_summary.csv`
 - `outputs/publication_figures/qc/shorezone_report_stats/shorezone_fig4b_tests.csv`
-- `outputs/publication_figures/qc/shorezone_report_stats/shorezone_s3_status_summary.csv`
-- `outputs/publication_figures/qc/shorezone_report_stats/shorezone_s4_agreement_tests.csv`
+- `outputs/publication_figures/qc/shorezone_report_stats/shorezone_s4_status_summary.csv`
+- `outputs/publication_figures/qc/shorezone_report_stats/shorezone_s3_agreement_tests.csv`
 """
     REPORT.write_text(report)
 

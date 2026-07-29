@@ -4,7 +4,7 @@ import zipfile
 import pandas as pd
 from xml.sax.saxutils import escape
 
-ROOT = Path('/home/weertman/Documents/StarMeadow')
+ROOT = Path(__file__).resolve().parents[2]
 SUPP = ROOT / 'outputs' / 'publication_figures' / 'supplemental_tables'
 OUT_DOCX = SUPP / 'supplemental_statistical_tables_doc_friendly.docx'
 

@@ -8,7 +8,7 @@ Expected tracked contents:
 
 - `experimental_details.csv` — cleaned version of Jason's Table X experimental details.
 - `summary_inputs/` — normalized copies of the summary mean/SE tables used to faithfully reproduce Jason's rough panels while raw extraction is in progress.
-- `rdata_exports/` — CSV exports from Jason's RData workspace. Python readers (`rdata`, `pyreadr`) rejected the current R 4.6/RDX3 workspace during setup, so extraction uses R itself via `Rscript` from the `star_meadow` Conda environment.
+- `rdata_exports/` — CSV exports from Jason's RData workspace. Python readers (`rdata`, `pyreadr`) rejected the current R 4.6/RDX3 workspace during setup, so extraction uses R itself via `Rscript` from the `seastar_nebula` Conda environment.
 
 Rules:
 

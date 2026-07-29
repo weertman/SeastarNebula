@@ -32,7 +32,7 @@ Outputs:
 - Priority site rankings
 - Publication-ready figures
 
-Author: Star Meadow Project
+Author: SeastarNebula Project
 Date: December 2024
 """
 

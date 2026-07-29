@@ -1,13 +1,13 @@
-# StarMeadow Python Environment
+# SeastarNebula Python Environment
 
-This file documents the Python environment used to rebuild the publication-facing StarMeadow analyses and figures.
+This file documents the Python environment used to rebuild the publication-facing SeastarNebula analyses and figures.
 
 ## Summary
 
-- Repository path on the analysis workstation: `/home/weertman/Documents/StarMeadow`
+- Repository path on the analysis workstation: `/home/weertman/Documents/SeastarNebula`
 - Environment manager: Miniforge/Conda
 - Conda executable on the analysis workstation: `/home/weertman/miniforge3/bin/conda`
-- Environment name: `star_meadow`
+- Environment name: `seastar_nebula`
 - Environment specification: `code/environment.yml`
 - Preferred build command: `./scripts/build_publication_outputs`
 
@@ -26,16 +26,16 @@ From the repository root:
 If the environment already exists and dependencies change:
 
 ```bash
-/home/weertman/miniforge3/bin/conda env update -n star_meadow -f code/environment.yml --prune
+/home/weertman/miniforge3/bin/conda env update -n seastar_nebula -f code/environment.yml --prune
 ```
 
 ## Verify the environment
 
 ```bash
-/home/weertman/miniforge3/bin/conda run -n star_meadow python --version
-/home/weertman/miniforge3/bin/conda run -n star_meadow python - <<'PY'
+/home/weertman/miniforge3/bin/conda run -n seastar_nebula python --version
+/home/weertman/miniforge3/bin/conda run -n seastar_nebula python - <<'PY'
 import pandas, numpy, matplotlib, seaborn, scipy, sklearn, geopandas, fiona, pyproj, shapely, folium, joblib, statsmodels
-print('StarMeadow environment ready')
+print('SeastarNebula environment ready')
 PY
 ```
 
@@ -75,9 +75,9 @@ The build includes:
 Examples:
 
 ```bash
-/home/weertman/miniforge3/bin/conda run -n star_meadow python code/figure_1_site_map.py
-/home/weertman/miniforge3/bin/conda run -n star_meadow python code/diver_only_stats_for_report.py
-/home/weertman/miniforge3/bin/conda run -n star_meadow python scripts/tables/build_supplemental_statistical_tables.py
+/home/weertman/miniforge3/bin/conda run -n seastar_nebula python code/figure_1_site_map.py
+/home/weertman/miniforge3/bin/conda run -n seastar_nebula python code/diver_only_stats_for_report.py
+/home/weertman/miniforge3/bin/conda run -n seastar_nebula python scripts/tables/build_supplemental_statistical_tables.py
 ```
 
 ## Notes

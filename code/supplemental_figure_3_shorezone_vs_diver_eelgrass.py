@@ -1,6 +1,6 @@
 """
-Supplemental Figure 4: comparison of ShoreZone Zostera categorization with
-human diver-recorded eelgrass at StarMeadow survey sites.
+Supplemental Figure 3: comparison of ShoreZone Zostera categorization with
+human diver-recorded eelgrass at SeastarNebula survey sites.
 
 Human diver category is site-level: any survey row at the site with
 HabitatType == "Eelgrass".
@@ -105,20 +105,20 @@ def load_comparison_data() -> pd.DataFrame:
 def write_qc(data: pd.DataFrame):
     QC_DIR.mkdir(parents=True, exist_ok=True)
     included = data[data["ComparisonIncluded"]].copy()
-    data.to_csv(QC_DIR / "S4_shorezone_vs_diver_eelgrass_all_sites.csv", index=False)
-    included.to_csv(QC_DIR / "S4_shorezone_vs_diver_eelgrass_comparison_sites.csv", index=False)
-    data[~data["ComparisonIncluded"]].to_csv(QC_DIR / "S4_shorezone_vs_diver_eelgrass_excluded_sites.csv", index=False)
+    data.to_csv(QC_DIR / "S3_shorezone_vs_diver_eelgrass_all_sites.csv", index=False)
+    included.to_csv(QC_DIR / "S3_shorezone_vs_diver_eelgrass_comparison_sites.csv", index=False)
+    data[~data["ComparisonIncluded"]].to_csv(QC_DIR / "S3_shorezone_vs_diver_eelgrass_excluded_sites.csv", index=False)
 
     count_table = pd.crosstab(included["ShoreZoneCategory"], included["DiverCategory"])
     count_table = count_table.reindex(index=SHOREZONE_ORDER, columns=DIVER_ORDER, fill_value=0)
-    count_table.to_csv(QC_DIR / "S4_shorezone_vs_diver_eelgrass_count_table.csv")
+    count_table.to_csv(QC_DIR / "S3_shorezone_vs_diver_eelgrass_count_table.csv")
 
     rate_summary = included.groupby("ShoreZoneCategory", observed=False).agg(
         sites=("SiteName", "count"),
         diver_eelgrass_sites=("DiverHasEelgrass", "sum"),
         diver_eelgrass_fraction=("DiverHasEelgrass", "mean"),
     ).reindex(SHOREZONE_ORDER).reset_index()
-    rate_summary.to_csv(QC_DIR / "S4_shorezone_vs_diver_eelgrass_rate_summary.csv", index=False)
+    rate_summary.to_csv(QC_DIR / "S3_shorezone_vs_diver_eelgrass_rate_summary.csv", index=False)
 
     binary = pd.DataFrame({
         "metric": ["TP", "TN", "FP", "FN", "agreement", "sensitivity", "specificity"],
@@ -136,7 +136,7 @@ def write_qc(data: pd.DataFrame):
     binary.loc[binary["metric"] == "agreement", "value"] = (tp + tn) / len(included)
     binary.loc[binary["metric"] == "sensitivity", "value"] = tp / (tp + fn) if tp + fn else np.nan
     binary.loc[binary["metric"] == "specificity", "value"] = tn / (tn + fp) if tn + fp else np.nan
-    binary.to_csv(QC_DIR / "S4_shorezone_vs_diver_eelgrass_binary_summary.csv", index=False)
+    binary.to_csv(QC_DIR / "S3_shorezone_vs_diver_eelgrass_binary_summary.csv", index=False)
 
 
 def make_figure(data: pd.DataFrame) -> plt.Figure:
@@ -227,16 +227,20 @@ def make_figure(data: pd.DataFrame) -> plt.Figure:
 def update_caption():
     caption_path = OUTPUT_DIR / "captions.md"
     text = """
-## S4 Fig
+## S3 Fig
 
-ShoreZone and diver-recorded eelgrass classifications.
+ShoreZone and survey-recorded eelgrass classifications.
 
-Comparison of site-level ShoreZone Zostera categories and human diver-recorded eelgrass categories for survey sites with a ShoreZone match. Human diver eelgrass status indicates whether eelgrass was recorded in any survey row at a site. (A) Counts of sites in each ShoreZone-by-diver category combination. (B) Proportion of sites within each ShoreZone category where divers did or did not record eelgrass; parenthetical values indicate the number of matched survey sites in each ShoreZone category.
+Comparison of site-level ShoreZone Zostera categories and survey-recorded Eelgrass (Zostera spp.) categories for sites with a ShoreZone match. Survey-recorded Zostera spp. status indicates whether Zostera spp. was recorded in any survey row at a site. (A) Heatmap of site counts in each ShoreZone-by-survey category combination. (B) Proportion of sites within each ShoreZone category where Zostera spp. was or was not recorded during surveys; parenthetical values indicate the number of matched survey sites in each ShoreZone category.
 """.strip()
     if caption_path.exists():
         existing = caption_path.read_text()
-        if "## S4 Fig" in existing:
-            existing = existing.split("## S4 Fig")[0].rstrip() + "\n\n" + text + "\n"
+        marker = "## S3 Fig"
+        if marker in existing:
+            start = existing.index(marker)
+            next_heading = existing.find("\n## ", start + len(marker))
+            suffix = existing[next_heading:] if next_heading != -1 else "\n"
+            existing = existing[:start].rstrip() + "\n\n" + text + "\n" + suffix
         else:
             existing = existing.rstrip() + "\n\n" + text + "\n"
         caption_path.write_text(existing)
@@ -253,9 +257,9 @@ def main():
     update_caption()
 
     fig = make_figure(data)
-    png = SOURCE_DIR / "S4_shorezone_vs_diver_eelgrass_draft.png"
-    pdf = SOURCE_DIR / "S4_shorezone_vs_diver_eelgrass_draft.pdf"
-    tif = SUBMISSION_DIR / "S4_Fig.tif"
+    png = SOURCE_DIR / "S3_shorezone_vs_diver_eelgrass.png"
+    pdf = SOURCE_DIR / "S3_shorezone_vs_diver_eelgrass.pdf"
+    tif = SUBMISSION_DIR / "S3_Fig.tif"
     fig.savefig(png, dpi=300, facecolor="white", bbox_inches="tight", pad_inches=0.02)
     fig.savefig(pdf, facecolor="white", bbox_inches="tight", pad_inches=0.02)
     fig1.save_plos_tiff(fig, tif, dpi=300)

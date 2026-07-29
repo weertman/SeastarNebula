@@ -1,4 +1,4 @@
-# StarMeadow publication-repo ignore policy
+# SeastarNebula publication-repo ignore policy
 #
 # Goal: keep local exploratory work available on this machine while making the
 # GitHub-facing repository sparse, reproducible, and publication-focused.
@@ -137,28 +137,28 @@ outputs/publication_figures/submission/*
 
 # Figure source PDFs/PNGs used for review/submission provenance
 outputs/publication_figures/sources/*
-!outputs/publication_figures/sources/Fig1_site_map_draft.pdf
-!outputs/publication_figures/sources/Fig1_site_map_draft.png
-!outputs/publication_figures/sources/Fig2_habitat_eelgrass_size_draft.pdf
-!outputs/publication_figures/sources/Fig2_habitat_eelgrass_size_draft.png
-!outputs/publication_figures/sources/Fig3_basin_eelgrass_encounter_rate_draft.pdf
-!outputs/publication_figures/sources/Fig3_basin_eelgrass_encounter_rate_draft.png
-!outputs/publication_figures/sources/Fig4_shorezone_draft.pdf
-!outputs/publication_figures/sources/Fig4_shorezone_draft.png
+!outputs/publication_figures/sources/Fig1_site_map.pdf
+!outputs/publication_figures/sources/Fig1_site_map.png
+!outputs/publication_figures/sources/Fig2_habitat_eelgrass_size.pdf
+!outputs/publication_figures/sources/Fig2_habitat_eelgrass_size.png
+!outputs/publication_figures/sources/Fig3_basin_eelgrass_encounter_rate.pdf
+!outputs/publication_figures/sources/Fig3_basin_eelgrass_encounter_rate.png
+!outputs/publication_figures/sources/Fig4_shorezone.pdf
+!outputs/publication_figures/sources/Fig4_shorezone.png
 !outputs/publication_figures/sources/Fig5_settlement_experiments.pdf
 !outputs/publication_figures/sources/Fig5_settlement_experiments.png
-!outputs/publication_figures/sources/S1_Fig_effort_basin_map_draft.pdf
-!outputs/publication_figures/sources/S1_Fig_effort_basin_map_draft.png
-!outputs/publication_figures/sources/S2_length_distribution_by_habitat_eelgrass_status_draft.pdf
-!outputs/publication_figures/sources/S2_length_distribution_by_habitat_eelgrass_status_draft.png
-!outputs/publication_figures/sources/S3_Fig_continuous_eelgrass_encounter_map_draft.pdf
-!outputs/publication_figures/sources/S3_Fig_continuous_eelgrass_encounter_map_draft.png
-!outputs/publication_figures/sources/S4_shorezone_vs_diver_eelgrass_draft.pdf
-!outputs/publication_figures/sources/S4_shorezone_vs_diver_eelgrass_draft.png
-!outputs/publication_figures/sources/S5_survey_statistical_summary.pdf
-!outputs/publication_figures/sources/S5_survey_statistical_summary.png
+!outputs/publication_figures/sources/S1_survey_statistical_summary.pdf
+!outputs/publication_figures/sources/S1_survey_statistical_summary.png
+!outputs/publication_figures/sources/S2_length_distribution_by_habitat_eelgrass_status.pdf
+!outputs/publication_figures/sources/S2_length_distribution_by_habitat_eelgrass_status.png
+!outputs/publication_figures/sources/S3_shorezone_vs_diver_eelgrass.pdf
+!outputs/publication_figures/sources/S3_shorezone_vs_diver_eelgrass.png
+!outputs/publication_figures/sources/S4_Fig_continuous_eelgrass_encounter_map.pdf
+!outputs/publication_figures/sources/S4_Fig_continuous_eelgrass_encounter_map.png
+!outputs/publication_figures/sources/S5_Fig_effort_basin_map.pdf
+!outputs/publication_figures/sources/S5_Fig_effort_basin_map.png
 
-# Final statistical outputs required by supplemental tables/figure S5
+# Final statistical outputs required by supplemental tables/figure S1
 outputs/publication_figures/stats/*
 !outputs/publication_figures/stats/diver_count_model_results.csv
 !outputs/publication_figures/stats/diver_stats_input_audit.csv

@@ -1,5 +1,5 @@
 """
-Supplemental Figure 3 draft: site-level Pycnopodia encounter-rate map colored by
+Supplemental Figure 4 draft: site-level Pycnopodia encounter-rate map colored by
 ShoreZone continuous eelgrass.
 
 This reuses the finalized Figure 1 cartographic scaffold. Circle size encodes
@@ -31,9 +31,9 @@ SHOREZONE_DIR = PROJECT_ROOT / "outputs" / "15_shorezone_site_analysis"
 ZOS_PROPORTIONS_FILE = SHOREZONE_DIR / "shorezone_ZOS_UNIT_proportions.csv"
 
 STATUS_COLORS = {
-    "Eelgrass: continuous": fig1.STARMEADOW_COLORS["eelgrass"],
+    "Eelgrass: continuous": fig1.SEASTAR_NEBULA_COLORS["eelgrass"],
     "Eelgrass: patchy": "#F2A900",
-    "Eelgrass: absent": fig1.STARMEADOW_COLORS["no eelgrass"],
+    "Eelgrass: absent": fig1.SEASTAR_NEBULA_COLORS["no eelgrass"],
     "Unknown / no ShoreZone match": "#8A8A8A",
 }
 STATUS_ORDER = [
@@ -178,22 +178,22 @@ def main():
     excluded = plot_df[plot_df["Lat"] >= fig1.MAP_MAX_LAT].copy()
     plot_df = plot_df[plot_df["Lat"] < fig1.MAP_MAX_LAT].copy()
 
-    plot_df.to_csv(QC_DIR / "S3_Fig_continuous_eelgrass_encounter_map_plotted_sites.csv", index=False)
-    excluded.to_csv(QC_DIR / "S3_Fig_continuous_eelgrass_encounter_map_excluded_north_vancouver_island_sites.csv", index=False)
-    missing_coords.to_csv(QC_DIR / "S3_Fig_continuous_eelgrass_encounter_map_survey_sites_missing_coordinates.csv", index=False)
-    missing_shorezone.to_csv(QC_DIR / "S3_Fig_continuous_eelgrass_encounter_map_sites_missing_shorezone_zos.csv", index=False)
+    plot_df.to_csv(QC_DIR / "S4_Fig_continuous_eelgrass_encounter_map_plotted_sites.csv", index=False)
+    excluded.to_csv(QC_DIR / "S4_Fig_continuous_eelgrass_encounter_map_excluded_north_vancouver_island_sites.csv", index=False)
+    missing_coords.to_csv(QC_DIR / "S4_Fig_continuous_eelgrass_encounter_map_survey_sites_missing_coordinates.csv", index=False)
+    missing_shorezone.to_csv(QC_DIR / "S4_Fig_continuous_eelgrass_encounter_map_sites_missing_shorezone_zos.csv", index=False)
 
     summary = plot_df.groupby("ShoreZoneEelgrassStatus").agg(
         sites=("SiteName", "nunique"),
         mean_encounter_rate=("EncounterRateHr", "mean"),
         max_encounter_rate=("EncounterRateHr", "max"),
     ).reset_index()
-    summary.to_csv(QC_DIR / "S3_Fig_continuous_eelgrass_encounter_map_summary.csv", index=False)
+    summary.to_csv(QC_DIR / "S4_Fig_continuous_eelgrass_encounter_map_summary.csv", index=False)
 
     fig = make_figure(plot_df)
-    png = SOURCE_DIR / "S3_Fig_continuous_eelgrass_encounter_map_draft.png"
-    pdf = SOURCE_DIR / "S3_Fig_continuous_eelgrass_encounter_map_draft.pdf"
-    tif = SUBMISSION_DIR / "S3_Fig.tif"
+    png = SOURCE_DIR / "S4_Fig_continuous_eelgrass_encounter_map.png"
+    pdf = SOURCE_DIR / "S4_Fig_continuous_eelgrass_encounter_map.pdf"
+    tif = SUBMISSION_DIR / "S4_Fig.tif"
     fig.savefig(png, dpi=300, facecolor="white", bbox_inches="tight", pad_inches=0.02)
     fig.savefig(pdf, facecolor="white", bbox_inches="tight", pad_inches=0.02)
     fig1.save_plos_tiff(fig, tif, dpi=300)

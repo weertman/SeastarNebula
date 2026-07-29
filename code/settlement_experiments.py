@@ -1,4 +1,4 @@
-"""Settlement-experiment data and statistics helpers for StarMeadow Figure 5.
+"""Settlement-experiment data and statistics helpers for SeastarNebula Figure 5.
 
 This module is the Python-facing bridge for Jason Hodin's larval settlement
 experiment handoff. It deliberately separates three layers:
@@ -148,10 +148,10 @@ def _safe_export_name(name: str) -> str:
 
 
 def _rscript_binary() -> str | None:
-    """Find Rscript, including the documented StarMeadow Conda env location."""
+    """Find Rscript, including the documented SeastarNebula Conda env location."""
     candidates = [
         shutil.which("Rscript"),
-        "/home/weertman/miniforge3/envs/star_meadow/bin/Rscript",
+        "/home/weertman/miniforge3/envs/seastar_nebula/bin/Rscript",
     ]
     for candidate in candidates:
         if candidate and Path(candidate).exists():
@@ -169,7 +169,7 @@ def _export_rdata_tables_with_rscript() -> list[Path]:
     if rscript is None:
         raise RuntimeError(
             "Rscript is required to export Jason's RData workspace; install r-base "
-            "in the star_meadow environment or provide Rscript on PATH."
+            "in the seastar_nebula environment or provide Rscript on PATH."
         )
 
     ensure_settlement_dirs()

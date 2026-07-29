@@ -4,7 +4,8 @@ Figure 2 draft: encounter rates and size distributions by habitat/eelgrass statu
 Panel A: survey-transect encounter rate by substrate grouping, dodged by whether
          the site had eelgrass recorded.
 Panel B: individual Pycnopodia length density by whether the site had eelgrass
-         recorded.
+         recorded, with the distribution for individuals observed on eelgrass
+         transects overlaid.
 """
 
 from pathlib import Path
@@ -40,6 +41,8 @@ EELGRASS_COLORS = {
 SUBSTRATE_ORDER = ["Soft Bottom", "Eelgrass", "Artificial Reef", "Kelp Forest", "Natural Reef", "Sponge Garden"]
 SUBSTRATE_LABELS = ["Soft Bottom", "Eelgrass", "Artificial Reef", "Kelp Forest", "Natural Reef", "Sponge Garden"]
 EELGRASS_ORDER = ["Eelgrass at site", "No eelgrass at site"]
+EELGRASS_TRANSECT_LABEL = "Eelgrass transect"
+EELGRASS_TRANSECT_COLOR = "#607A2C"
 PANEL_A_HABITATS = set(SUBSTRATE_ORDER)
 
 
@@ -118,6 +121,17 @@ def write_qc(panel_a: pd.DataFrame, panel_b: pd.DataFrame):
         min_length_cm=("Length_cm", "min"),
         max_length_cm=("Length_cm", "max"),
     ).reset_index()
+    eelgrass_transect = panel_b.loc[panel_b["HabitatType"] == "Eelgrass"]
+    eelgrass_transect_summary = pd.DataFrame([{
+        "EelgrassStatus": EELGRASS_TRANSECT_LABEL,
+        "individuals": eelgrass_transect["Length_cm"].count(),
+        "sites": eelgrass_transect["SiteName"].nunique(),
+        "mean_length_cm": eelgrass_transect["Length_cm"].mean(),
+        "median_length_cm": eelgrass_transect["Length_cm"].median(),
+        "min_length_cm": eelgrass_transect["Length_cm"].min(),
+        "max_length_cm": eelgrass_transect["Length_cm"].max(),
+    }])
+    panel_b_summary = pd.concat([panel_b_summary, eelgrass_transect_summary], ignore_index=True)
     panel_a_summary.to_csv(QC_DIR / "Fig2_panel_A_encounter_rate_bar_summary.csv", index=False)
     panel_b_summary.to_csv(QC_DIR / "Fig2_panel_B_size_distribution_summary.csv", index=False)
     panel_a.to_csv(QC_DIR / "Fig2_panel_A_plot_data.csv", index=False)
@@ -255,6 +269,16 @@ def make_figure(panel_a: pd.DataFrame, panel_b: pd.DataFrame) -> plt.Figure:
         bw_adjust=0.6,
         ax=ax_b,
     )
+    sns.kdeplot(
+        data=panel_b.loc[panel_b["HabitatType"] == "Eelgrass"],
+        x="Length_cm",
+        color=EELGRASS_TRANSECT_COLOR,
+        fill=False,
+        linewidth=2.0,
+        linestyle="--",
+        bw_adjust=0.6,
+        ax=ax_b,
+    )
     ax_b.set_xlabel("Length (cm)")
     ax_b.set_ylabel("Density")
     ax_b.set_xlim(left=0)
@@ -268,11 +292,21 @@ def make_figure(panel_a: pd.DataFrame, panel_b: pd.DataFrame) -> plt.Figure:
         plt.Line2D([0], [0], color=EELGRASS_COLORS[label], linewidth=2.5, marker="s", markersize=6, label=label)
         for label in EELGRASS_ORDER
     ]
+    handles.append(
+        plt.Line2D(
+            [0],
+            [0],
+            color=EELGRASS_TRANSECT_COLOR,
+            linewidth=2.5,
+            linestyle="--",
+            label=EELGRASS_TRANSECT_LABEL,
+        )
+    )
     fig.legend(
         handles=handles,
         loc="lower center",
         bbox_to_anchor=(0.53, -0.08),
-        ncol=2,
+        ncol=3,
         frameon=False,
     )
     return fig
@@ -287,8 +321,8 @@ def main():
     write_qc(panel_a, panel_b)
 
     fig = make_figure(panel_a, panel_b)
-    png = SOURCE_DIR / "Fig2_habitat_eelgrass_size_draft.png"
-    pdf = SOURCE_DIR / "Fig2_habitat_eelgrass_size_draft.pdf"
+    png = SOURCE_DIR / "Fig2_habitat_eelgrass_size.png"
+    pdf = SOURCE_DIR / "Fig2_habitat_eelgrass_size.pdf"
     tif = SUBMISSION_DIR / "Fig2.tif"
     fig.savefig(png, dpi=300, facecolor="white", bbox_inches="tight", pad_inches=0.02)
     fig.savefig(pdf, facecolor="white", bbox_inches="tight", pad_inches=0.02)

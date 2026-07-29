@@ -1,5 +1,5 @@
 """
-Figure 1 draft: survey site map for StarMeadow PLOS ONE manuscript.
+Figure 1 draft: survey site map for SeastarNebula PLOS ONE manuscript.
 
 Circle size encodes site-level encounter rate per survey hour:
     total Pycnopodia count / total survey time minutes * 60
@@ -39,11 +39,11 @@ ACCEPTED_MISSING_COORD_FILE = (
 # candidate basemaps for clean U.S.+Canada coastline definition.
 CARTO_POSITRON_TILE_URL = "https://a.basemaps.cartocdn.com/light_nolabels/{z}/{x}/{y}.png"
 CARTO_ATTRIBUTION = "Basemap: CARTO Positron, © OpenStreetMap contributors"
-USER_AGENT = "StarMeadow manuscript figure draft (contact: willemweertman)"
+USER_AGENT = "SeastarNebula manuscript figure draft (contact: willemweertman)"
 WEB_MERCATOR_LIMIT = 20037508.342789244
 MAP_MAX_LAT = 50.0  # Exclude north Vancouver Island / Queen Charlotte Strait sites from Fig 1 extent.
 
-STARMEADOW_COLORS = {
+SEASTAR_NEBULA_COLORS = {
     "eelgrass": "#28C340",
     "no eelgrass": "#A12CB3",
     "soft bottom": "#B78273",
@@ -348,8 +348,8 @@ def make_figure(plot_df: pd.DataFrame) -> plt.Figure:
 
     # Plot no-eelgrass first, then eelgrass on top for visibility.
     for has_eelgrass, label, color, zorder in [
-        (False, "No eelgrass recorded", STARMEADOW_COLORS["no eelgrass"], 3),
-        (True, "Eelgrass recorded", STARMEADOW_COLORS["eelgrass"], 4),
+        (False, "No eelgrass recorded", SEASTAR_NEBULA_COLORS["no eelgrass"], 3),
+        (True, "Eelgrass recorded", SEASTAR_NEBULA_COLORS["eelgrass"], 4),
     ]:
         subset = plot_df[plot_df["HasEelgrass"] == has_eelgrass]
         x, y = lonlat_to_mercator(subset["Long"], subset["Lat"])
@@ -400,8 +400,8 @@ def make_figure(plot_df: pd.DataFrame) -> plt.Figure:
         for rate in rate_values
     ]
     legend_handles = [
-        Patch(facecolor=STARMEADOW_COLORS["eelgrass"], edgecolor="black", label="Eelgrass recorded"),
-        Patch(facecolor=STARMEADOW_COLORS["no eelgrass"], edgecolor="black", label="No eelgrass recorded"),
+        Patch(facecolor=SEASTAR_NEBULA_COLORS["eelgrass"], edgecolor="black", label="Eelgrass recorded"),
+        Patch(facecolor=SEASTAR_NEBULA_COLORS["no eelgrass"], edgecolor="black", label="No eelgrass recorded"),
         Line2D([], [], linestyle="", label=""),
         Line2D([], [], linestyle="", label="Mean encounter rate\n($\\it{Pycnopodia}$ hr$^{-1}$)"),
         *size_handles,
@@ -435,8 +435,8 @@ def main():
     missing.to_csv(QC_DIR / "Fig1_site_map_survey_sites_missing_coordinates.csv", index=False)
 
     fig = make_figure(plot_df)
-    png = SOURCE_DIR / "Fig1_site_map_draft.png"
-    pdf = SOURCE_DIR / "Fig1_site_map_draft.pdf"
+    png = SOURCE_DIR / "Fig1_site_map.png"
+    pdf = SOURCE_DIR / "Fig1_site_map.pdf"
     tif = SUBMISSION_DIR / "Fig1.tif"
     fig.savefig(png, dpi=300, facecolor="white", bbox_inches="tight", pad_inches=0.02)
     fig.savefig(pdf, facecolor="white", bbox_inches="tight", pad_inches=0.02)

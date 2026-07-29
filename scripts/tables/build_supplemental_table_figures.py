@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Render StarMeadow supplemental statistical tables as static figure images.
+"""Render SeastarNebula supplemental statistical tables as static figure images.
 
 These image-based table figures are intended for manuscript/doc insertion when
 editable DOCX/Google Docs tables produce awkward column spacing.

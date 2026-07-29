@@ -32,7 +32,7 @@ Usage:
     joined = buffer_spatial_join(sites, shorezone, buffer_m=250)
     diversity = compute_shorezone_diversity(joined)
 
-Author: Star Meadow Project
+Author: SeastarNebula Project
 Date: December 2024
 """
 

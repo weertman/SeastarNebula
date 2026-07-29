@@ -36,7 +36,7 @@ Dependencies:
     Requires geospatial packages: geopandas, fiona, pyproj, shapely
     Install: conda env update -f code/environment.yml
 
-Author: Star Meadow Project
+Author: SeastarNebula Project
 Date: December 2024
 """
 

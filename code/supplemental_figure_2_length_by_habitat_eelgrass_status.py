@@ -176,12 +176,16 @@ def update_caption():
 
 Individual size distributions by survey-level habitat and site-level eelgrass status.
 
-Kernel density distributions of individual Pycnopodia lengths by recorded survey-level habitat for (A) sites where eelgrass was recorded and (B) sites where eelgrass was not recorded. Both panels use the same x- and y-axis limits. Numbers in the legend indicate the number of individual length observations contributing to each habitat-specific density curve.
+Kernel density distributions of individual Sunflower star lengths by recorded survey-level habitat for (A) sites where eelgrass was recorded and (B) sites where eelgrass was not recorded. Both panels use the same x- and y-axis limits. Numbers in the legend indicate the number of individual length observations contributing to each habitat-specific density curve. Green numbers are for eelgrass at site curves, purple numbers are for no eelgrass at site curves.
 """.strip()
     if caption_path.exists():
         existing = caption_path.read_text()
-        if "## S2 Fig" in existing:
-            existing = existing.split("## S2 Fig")[0].rstrip() + "\n\n" + text + "\n"
+        marker = "## S2 Fig"
+        if marker in existing:
+            start = existing.index(marker)
+            next_heading = existing.find("\n## ", start + len(marker))
+            suffix = existing[next_heading:] if next_heading != -1 else "\n"
+            existing = existing[:start].rstrip() + "\n\n" + text + "\n" + suffix
         else:
             existing = existing.rstrip() + "\n\n" + text + "\n"
         caption_path.write_text(existing)
@@ -198,8 +202,8 @@ def main():
     update_caption()
 
     fig = make_figure(plot_data)
-    png = SOURCE_DIR / "S2_length_distribution_by_habitat_eelgrass_status_draft.png"
-    pdf = SOURCE_DIR / "S2_length_distribution_by_habitat_eelgrass_status_draft.pdf"
+    png = SOURCE_DIR / "S2_length_distribution_by_habitat_eelgrass_status.png"
+    pdf = SOURCE_DIR / "S2_length_distribution_by_habitat_eelgrass_status.pdf"
     tif = SUBMISSION_DIR / "S2_Fig.tif"
     fig.savefig(png, dpi=300, facecolor="white", bbox_inches="tight", pad_inches=0.02)
     fig.savefig(pdf, facecolor="white", bbox_inches="tight", pad_inches=0.02)

@@ -1,374 +1,230 @@
-# StarMeadow
+# SeastarNebula
 
-Reproducible publication materials for the StarMeadow analysis of sunflower sea star (*Pycnopodia helianthoides*) survey encounters, body-size distributions, eelgrass-associated habitat patterns, larval settlement experiments, and ShoreZone habitat context in the Salish Sea.
+Reproducible publication materials for analyses of sunflower sea star
+(*Pycnopodia helianthoides*) survey encounters, body-size distributions,
+eelgrass-associated habitat patterns, larval settlement experiments, and
+historical ShoreZone habitat context in the Salish Sea.
 
 ![Sunflower sea star in eelgrass habitat. Photo: Adam Obaza](docs/assets/pycnopodia_eelgrass_adam_obaza.jpg)
 
 Photo: Adam Obaza.
 
-This repository is intentionally publication-focused. It is not a complete archive of every exploratory analysis run during project development. The GitHub-facing surface keeps the code, data tables, figures, captions, statistical tables, and environment files that directly support the manuscript.
+This repository is the publication-facing analysis surface for the project. It
+contains the code, curated input tables, figures, captions, statistical
+summaries, and environment specification that support the manuscript; it is not
+a complete archive of exploratory work.
 
-## Manuscript focus
+## Research scope
 
-The analysis asks where *P. helianthoides* were encountered during surveys and whether encounter rates, size distributions, and larval settlement responses were associated with eelgrass-linked, protected shoreline habitats. The current manuscript emphasizes four linked results:
+The project combines three related lines of evidence:
 
-1. *P. helianthoides* encounters were unevenly distributed among surveyed sites and habitats.
-2. Sites where eelgrass was recorded had higher expected encounter rates after accounting for survey effort, basin, and survey-level habitat.
-3. A Whidbey Basin cluster of protected, continuously mapped eelgrass sites appears to be an especially important remaining/recovering concentration within the study area.
-4. Larval settlement experiments show responses to eelgrass-associated substrates that support the manuscript's eelgrass-habitat framing.
+1. **Surveys:** where sunflower sea stars were encountered, how encounter rates
+   varied among basins and habitats, and how body-size distributions differed
+   among survey settings.
+2. **Historical habitat context:** whether site-level encounter patterns align
+   with older Washington State ShoreZone attributes, including mapped eelgrass
+   and shoreline exposure.
+3. **Larval settlement experiments:** how larvae responded to coralline algae,
+   eelgrass tissues, eelgrass-associated material, and controls.
 
-ShoreZone products are used as independent, older habitat-context layers, not as contemporaneous field truth. The ShoreZone source metadata report ground-condition dates from 1994-2000, with the Washington State ShoreZone Inventory published in 2001; these mapped layers pre-date the 2022-2025 surveys by roughly two decades.
+The survey results describe associations, not experimental evidence that
+eelgrass caused higher field abundance. ShoreZone biotic layers are also not
+contemporaneous field observations: their reported ground-condition dates are
+1994–2000, and the inventory was published in 2001.
 
-## Paper figures and tables
+## Manuscript status
 
-The manuscript figures are provided as PLOS-style TIFF files in `outputs/publication_figures/submission/`, with PNG/PDF source exports in `outputs/publication_figures/sources/`. Captions are maintained in `outputs/publication_figures/captions.md` so that figure images remain free of embedded manuscript text.
+The current manuscript is titled **“Seastar Nebula: Endangered sunflower stars
+in the Salish Sea are preferentially associated with eelgrass”** and is being
+prepared for submission to **PLOS Biology**.
+
+The manuscript package has been translated from the authoritative DOCX into the
+official PLOS LaTeX structure and verified against both the DOCX and source PDF.
+It currently includes:
+
+- 151 numbered references in PLOS Vancouver style;
+- continuous, left-side line numbering;
+- one main table and ten supporting tables;
+- five main figures in the order shown below;
+- five supporting figures in the order shown below; and
+- supporting-figure captions and supporting tables after the references.
+
+All ten figures have PDF and PNG review sources plus flattened RGB,
+LZW-compressed 300-dpi TIFF submission files. Five author-supplied metadata
+items remain to be completed: corresponding-author designation, author
+contributions, funding, competing interests, and data availability.
+
+## Key manuscript results
+
+- Sunflower sea star encounters were unevenly distributed among surveyed sites,
+  basins, and habitats.
+- In the primary effort-offset negative-binomial model, surveys at sites where
+  eelgrass was recorded had a higher expected encounter rate after adjustment
+  for basin and survey-level habitat (IRR 4.28, 95% CI 1.49–12.27).
+- A small group of protected or very protected Whidbey Basin sites with
+  continuously mapped ShoreZone eelgrass had high encounter rates. This
+  historical habitat analysis is exploratory; the ShoreZone model had modest
+  cross-validated performance.
+- Settlement experiments found treatment-specific responses to
+  eelgrass-associated cues and substrates.
+
+Detailed estimates and uncertainty are reported in the
+[survey statistics](outputs/publication_figures/stats/diver_stats_report.md),
+[length-distribution report](outputs/publication_figures/stats/diver_length_distribution_shape_report.md),
+[settlement statistics](outputs/publication_figures/stats/settlement_stats_recreation.md),
+and [supplemental statistical tables](outputs/publication_figures/supplemental_tables/supplemental_statistical_tables.md).
+
+## Publication outputs
+
+Submission-ready TIFF files are in
+[`outputs/publication_figures/submission/`](outputs/publication_figures/submission/).
+PNG and PDF source exports are in
+[`outputs/publication_figures/sources/`](outputs/publication_figures/sources/),
+and manuscript captions are maintained separately in
+[`outputs/publication_figures/captions.md`](outputs/publication_figures/captions.md).
 
 ### Main figures
 
-| Figure | Source image | Submission file | Script |
+| Figure | Source | Submission | Build script |
 |---|---|---|---|
-| Fig 1. Survey sites and *Pycnopodia* encounter rates in the Salish Sea | [`Fig1_site_map_draft.png`](outputs/publication_figures/sources/Fig1_site_map_draft.png) | [`Fig1.tif`](outputs/publication_figures/submission/Fig1.tif) | `code/figure_1_site_map.py` |
-| Fig 2. Encounter rates and size distributions by habitat and eelgrass status | [`Fig2_habitat_eelgrass_size_draft.png`](outputs/publication_figures/sources/Fig2_habitat_eelgrass_size_draft.png) | [`Fig2.tif`](outputs/publication_figures/submission/Fig2.tif) | `code/figure_2_habitat_eelgrass_size.py` |
-| Fig 3. Encounter rates by basin and eelgrass status | [`Fig3_basin_eelgrass_encounter_rate_draft.png`](outputs/publication_figures/sources/Fig3_basin_eelgrass_encounter_rate_draft.png) | [`Fig3.tif`](outputs/publication_figures/submission/Fig3.tif) | `code/figure_3_basin_eelgrass_encounter_rate.py` |
-| Fig 4. ShoreZone predictors and protected-exposure encounter rates | [`Fig4_shorezone_draft.png`](outputs/publication_figures/sources/Fig4_shorezone_draft.png) | [`Fig4.tif`](outputs/publication_figures/submission/Fig4.tif) | `code/figure_4_shorezone.py` |
-| Fig 5. Larval settlement responses to eelgrass-associated substrates | [`Fig5_settlement_experiments.png`](outputs/publication_figures/sources/Fig5_settlement_experiments.png) | [`Fig5.tif`](outputs/publication_figures/submission/Fig5.tif) | `code/figure_5_settlement_experiments.py` |
-
-### Fig 1. Survey sites and *Pycnopodia* encounter rates in the Salish Sea
-
-![Fig 1. Survey sites and Pycnopodia encounter rates in the Salish Sea](outputs/publication_figures/sources/Fig1_site_map_draft.png)
-
-Map of survey sites. Circle color indicates whether eelgrass was recorded at the site during surveys; green sites had eelgrass recorded and purple sites had no eelgrass recorded. Circle size encodes the site-level mean *Pycnopodia* encounter rate in individuals per survey hour. The inset shows the study extent within the west coast of North America.
-
-### Fig 2. Encounter rates and size distributions by habitat and eelgrass status
-
-![Fig 2. Encounter rates and size distributions by habitat and eelgrass status](outputs/publication_figures/sources/Fig2_habitat_eelgrass_size_draft.png)
-
-(A) Mean *Pycnopodia* encounter rate in individuals per survey hour across survey-transect habitat categories, ordered by the eelgrass-at-site mean encounter rate from highest to lowest. Non-eelgrass habitat categories are grouped by whether eelgrass was recorded at the site, while eelgrass transects are shown as a single eelgrass-at-site category. Whiskers show standard errors, and numbers in parentheses above bars indicate the number of survey rows underlying each mean. (B) Kernel density distributions of individual *Pycnopodia* lengths by site-level eelgrass status for all surveys split by presence or absence of eelgrass at the sites. Green indicates sites with eelgrass recorded during surveys, and purple indicates sites without eelgrass recorded.
-
-### Fig 3. Encounter rates by basin and eelgrass status
-
-![Fig 3. Encounter rates by basin and eelgrass status](outputs/publication_figures/sources/Fig3_basin_eelgrass_encounter_rate_draft.png)
-
-Mean *Pycnopodia* encounter rate in individuals per survey hour by basin, with bars grouped by whether eelgrass was recorded at the site. Whiskers show standard errors, and numbers in parentheses above bars indicate the number of survey rows underlying each mean. Basins are ordered from left to right by the mean encounter rate for sites with eelgrass recorded, with the highest value shown first. Green indicates sites with eelgrass recorded during surveys, and purple indicates sites without eelgrass recorded.
-
-### Fig 4. ShoreZone predictors and protected-exposure encounter rates
-
-![Fig 4. ShoreZone predictors and protected-exposure encounter rates](outputs/publication_figures/sources/Fig4_shorezone_draft.png)
-
-(A) Prediction loss from dropping individual ShoreZone features from the encounter-rate prediction model. Bars show the mean permutation prediction loss for each dropped feature, with whiskers showing standard errors. Features are ordered by prediction loss, with the largest loss at the top. (B) Mean site-level *Pycnopodia* encounter rate in individuals per survey hour by ShoreZone exposure category and continuous eelgrass status. Protected / very protected sites are those with ShoreZone exposure class P or VP; other exposure includes all remaining ShoreZone exposure classes. Green bars indicate ShoreZone continuous eelgrass, and purple bars indicate other eelgrass states or no mapped continuous eelgrass. Whiskers show standard errors, and numbers in parentheses above bars indicate the number of sites underlying each mean.
-
-### Fig 5. Larval settlement responses to eelgrass-associated substrates
-
-![Fig 5. Larval settlement responses to eelgrass-associated substrates](outputs/publication_figures/sources/Fig5_settlement_experiments.png)
-
-Settlement experiments testing *Pycnopodia helianthoides* larval responses to eelgrass-associated cues and substrates. (A) Experiment 1 compared larval attachment and settlement among coralline algae, healthy eelgrass leaves, and MFSW control. (B) Experiment 2 compared settlement on coralline algae and adult eelgrass structures. (C) Experiment 3 compared settlement among coralline algae, eelgrass seedlings, simulated wrack, necrotic eelgrass leaves, and healthy eelgrass leaves. (D) Experiment 4 followed settlement location in a choice assay at 24 and 72 h, including necrotic eelgrass leaves, healthy eelgrass leaves, the jar surface, and larvae not settled. (E) Representative settlement images showing healthy leaf necrotic patches, necrotic eelgrass, simulated wrack, seedling tissue, seedling stem, and seedling rhizome. Bars show means, and whiskers show standard errors.
-
-### Supporting figures
-
-| Figure | Source image | Submission file | Script |
-|---|---|---|---|
-| S1 Fig. Survey effort and basin assignments across the Salish Sea study area | [`S1_Fig_effort_basin_map_draft.png`](outputs/publication_figures/sources/S1_Fig_effort_basin_map_draft.png) | [`S1_Fig.tif`](outputs/publication_figures/submission/S1_Fig.tif) | `code/supplemental_figure_1_effort_basin_map.py` |
-| S2 Fig. Individual size distributions by survey-level habitat and site-level eelgrass status | [`S2_length_distribution_by_habitat_eelgrass_status_draft.png`](outputs/publication_figures/sources/S2_length_distribution_by_habitat_eelgrass_status_draft.png) | [`S2_Fig.tif`](outputs/publication_figures/submission/S2_Fig.tif) | `code/supplemental_figure_2_length_by_habitat_eelgrass_status.py` |
-| S3 Fig. ShoreZone eelgrass categories and *Pycnopodia* encounter rates | [`S3_Fig_continuous_eelgrass_encounter_map_draft.png`](outputs/publication_figures/sources/S3_Fig_continuous_eelgrass_encounter_map_draft.png) | [`S3_Fig.tif`](outputs/publication_figures/submission/S3_Fig.tif) | `code/supplemental_figure_3_continuous_eelgrass_map.py` |
-| S4 Fig. ShoreZone and survey-recorded eelgrass classifications | [`S4_shorezone_vs_diver_eelgrass_draft.png`](outputs/publication_figures/sources/S4_shorezone_vs_diver_eelgrass_draft.png) | [`S4_Fig.tif`](outputs/publication_figures/submission/S4_Fig.tif) | `code/supplemental_figure_4_shorezone_vs_diver_eelgrass.py` |
-| S5 Fig. Statistical summary of survey analyses | [`S5_survey_statistical_summary.png`](outputs/publication_figures/sources/S5_survey_statistical_summary.png) | [`S5_Fig.tif`](outputs/publication_figures/submission/S5_Fig.tif) | `code/supplemental_figure_5_survey_statistical_summary.py` |
-
-### S1 Fig. Survey effort and basin assignments across the Salish Sea study area
-
-![S1 Fig. Survey effort and basin assignments across the Salish Sea study area](outputs/publication_figures/sources/S1_Fig_effort_basin_map_draft.png)
-
-Map of the survey sites. Circle color indicates the geographic basin assigned to each site, and circle size encodes total survey effort in hours at that site.
-
-### S2 Fig. Individual size distributions by survey-level habitat and site-level eelgrass status
-
-![S2 Fig. Individual size distributions by survey-level habitat and site-level eelgrass status](outputs/publication_figures/sources/S2_length_distribution_by_habitat_eelgrass_status_draft.png)
-
-Kernel density distributions of individual *Pycnopodia* lengths by recorded survey-level habitat for (A) sites where eelgrass was recorded and (B) sites where eelgrass was not recorded. Both panels use the same x- and y-axis limits. Numbers in the legend indicate the number of individual length observations contributing to each habitat-specific density curve.
-
-### S3 Fig. ShoreZone eelgrass categories and *Pycnopodia* encounter rates
-
-![S3 Fig. ShoreZone eelgrass categories and Pycnopodia encounter rates](outputs/publication_figures/sources/S3_Fig_continuous_eelgrass_encounter_map_draft.png)
-
-Map of survey sites colored by ShoreZone Zostera category and sized by site-level mean *Pycnopodia* encounter rate in individuals per survey hour. Green indicates continuous mapped ShoreZone eelgrass, gold indicates patchy mapped eelgrass, purple indicates mapped absence of eelgrass, and gray indicates sites without a ShoreZone Zostera match. ShoreZone categories are mapped habitat context rather than contemporaneous survey observations.
-
-### S4 Fig. ShoreZone and survey-recorded eelgrass classifications
-
-![S4 Fig. ShoreZone and survey-recorded eelgrass classifications](outputs/publication_figures/sources/S4_shorezone_vs_diver_eelgrass_draft.png)
-
-Comparison of site-level ShoreZone Zostera categories and survey-recorded eelgrass categories for survey sites with a ShoreZone match. Survey eelgrass status indicates whether eelgrass was recorded in any survey row at a site. (A) Counts of sites in each ShoreZone-by-survey category combination. (B) Proportion of sites within each ShoreZone category where surveys did or did not record eelgrass; parenthetical values indicate the number of matched survey sites in each ShoreZone category.
-
-### S5 Fig. Statistical summary of survey analyses
-
-![S5 Fig. Statistical summary of survey analyses](outputs/publication_figures/sources/S5_survey_statistical_summary.png)
-
-(A) Eelgrass-at-site incidence-rate ratios from negative-binomial count models and Poisson sensitivity models. Points show estimates, bars show 95% confidence intervals, and the dashed line indicates no association. (B) Terms from the primary negative-binomial model adjusted for basin and survey-level habitat, with incidence-rate ratios shown relative to no eelgrass recorded at the site, Central basin, and Natural Reef habitat. (C) Length distribution-shape contrasts summarized by Kolmogorov-Smirnov distance. Green indicates the supported Soft Bottom contrast, blue indicates non-significant non-sparse contrasts, and gray indicates sparse descriptive contrasts.
-
-### Supplemental tables
-
-The tables below summarize the statistical analyses and settlement-experiment details that support the manuscript figures and results. Machine-readable CSV versions and rendered table images are stored under `outputs/publication_figures/supplemental_tables/`.
-
-| Table | Machine-readable / markdown | Rendered image/PDF |
-|---|---|---|
-| S Table 1. Survey analysis input summary | [`table_s1_survey_analysis_input_summary.csv`](outputs/publication_figures/supplemental_tables/table_s1_survey_analysis_input_summary.csv) | [`PNG`](outputs/publication_figures/supplemental_tables/table_figures/S_Table_1_survey_analysis_input_summary.png) / [`PDF`](outputs/publication_figures/supplemental_tables/table_figures/S_Table_1_survey_analysis_input_summary.pdf) |
-| S Table 2. Site-level eelgrass association across count models | [`table_s2_count_model_eelgrass_association.csv`](outputs/publication_figures/supplemental_tables/table_s2_count_model_eelgrass_association.csv) | [`PNG`](outputs/publication_figures/supplemental_tables/table_figures/S_Table_2_site_level_eelgrass_association_across_count_models.png) / [`PDF`](outputs/publication_figures/supplemental_tables/table_figures/S_Table_2_site_level_eelgrass_association_across_count_models.pdf) |
-| S Table 3. Primary adjusted count-model terms | [`table_s3_primary_count_model_terms.csv`](outputs/publication_figures/supplemental_tables/table_s3_primary_count_model_terms.csv) | [`PNG`](outputs/publication_figures/supplemental_tables/table_figures/S_Table_3_primary_adjusted_count_model_terms.png) / [`PDF`](outputs/publication_figures/supplemental_tables/table_figures/S_Table_3_primary_adjusted_count_model_terms.pdf) |
-| S Table 4. Descriptive habitat-by-eelgrass and basin-by-eelgrass cells | [`table_s4_descriptive_cells_and_sparse_flags.csv`](outputs/publication_figures/supplemental_tables/table_s4_descriptive_cells_and_sparse_flags.csv) | [`PNG`](outputs/publication_figures/supplemental_tables/table_figures/S_Table_4_descriptive_habitat_by_eelgrass_and_basin_by_eelgrass_cells.png) / [`PDF`](outputs/publication_figures/supplemental_tables/table_figures/S_Table_4_descriptive_habitat_by_eelgrass_and_basin_by_eelgrass_cells.pdf) |
-| S Table 5. Length distribution-shape analyses | [`table_s5_length_distribution_shape_tests.csv`](outputs/publication_figures/supplemental_tables/table_s5_length_distribution_shape_tests.csv) | [`PNG`](outputs/publication_figures/supplemental_tables/table_figures/S_Table_5_length_distribution_shape_analyses.png) / [`PDF`](outputs/publication_figures/supplemental_tables/table_figures/S_Table_5_length_distribution_shape_analyses.pdf) |
-| S Table 6A. ShoreZone model performance | [`table_s6a_shorezone_model_summary.csv`](outputs/publication_figures/supplemental_tables/table_s6a_shorezone_model_summary.csv) | [`PNG`](outputs/publication_figures/supplemental_tables/table_figures/S_Table_6A_shorezone_model_performance.png) / [`PDF`](outputs/publication_figures/supplemental_tables/table_figures/S_Table_6A_shorezone_model_performance.pdf) |
-| S Table 6B. Top ShoreZone prediction-loss features | [`table_s6b_shorezone_top_prediction_loss_features.csv`](outputs/publication_figures/supplemental_tables/table_s6b_shorezone_top_prediction_loss_features.csv) | [`PNG`](outputs/publication_figures/supplemental_tables/table_figures/S_Table_6B_top_shorezone_prediction_loss_features.png) / [`PDF`](outputs/publication_figures/supplemental_tables/table_figures/S_Table_6B_top_shorezone_prediction_loss_features.pdf) |
-| S Table 7A. Protected-exposure by continuous-eelgrass group summaries | [`table_s7a_shorezone_fig4b_group_summary.csv`](outputs/publication_figures/supplemental_tables/table_s7a_shorezone_fig4b_group_summary.csv) | [`PNG`](outputs/publication_figures/supplemental_tables/table_figures/S_Table_7A_protected_exposure_by_continuous_eelgrass_group_summaries.png) / [`PDF`](outputs/publication_figures/supplemental_tables/table_figures/S_Table_7A_protected_exposure_by_continuous_eelgrass_group_summaries.pdf) |
-| S Table 7B. Protected-exposure and continuous-eelgrass group tests | [`table_s7b_shorezone_fig4b_tests.csv`](outputs/publication_figures/supplemental_tables/table_s7b_shorezone_fig4b_tests.csv) | [`PNG`](outputs/publication_figures/supplemental_tables/table_figures/S_Table_7B_protected_exposure_and_continuous_eelgrass_group_tests.png) / [`PDF`](outputs/publication_figures/supplemental_tables/table_figures/S_Table_7B_protected_exposure_and_continuous_eelgrass_group_tests.pdf) |
-| S Table 7C. ShoreZone eelgrass versus survey-recorded eelgrass agreement tests | [`table_s7c_shorezone_eelgrass_agreement_tests.csv`](outputs/publication_figures/supplemental_tables/table_s7c_shorezone_eelgrass_agreement_tests.csv) | [`PNG`](outputs/publication_figures/supplemental_tables/table_figures/S_Table_7C_shorezone_eelgrass_versus_survey_recorded_eelgrass_agreement_tests.png) / [`PDF`](outputs/publication_figures/supplemental_tables/table_figures/S_Table_7C_shorezone_eelgrass_versus_survey_recorded_eelgrass_agreement_tests.pdf) |
-| S Table 8. Settlement experiment details | [`table_settlement_experimental_details.md`](outputs/publication_figures/supplemental_tables/table_settlement_experimental_details.md) / [`CSV`](outputs/publication_figures/supplemental_tables/table_settlement_experimental_details.csv) | [`PNG`](outputs/publication_figures/supplemental_tables/table_figures/S_Table_8_settlement_experiment_details.png) / [`PDF`](outputs/publication_figures/supplemental_tables/table_figures/S_Table_8_settlement_experiment_details.pdf) |
-
-### S Table 1. Survey analysis input summary
-
-| Quantity | Value |
-| --- | --- |
-| Survey rows | 3,978 |
-| Survey sites | 133 |
-| Basins | 9 |
-| Survey-level habitat categories | 6 |
-| Total survey effort, hours | 848.0 |
-| Total P. helianthoides observed | 2,651 |
-| Rows with zero P. helianthoides | 85.3% |
-| Positive individual length measurements | 1,954 |
-| Sites with positive length measurements | 48 |
-
-### S Table 2. Site-level eelgrass association across count models
-
-Incidence-rate ratios (IRRs) compare surveys at sites where eelgrass was recorded with surveys at sites where eelgrass was not recorded. All models include a survey-effort offset.
-
-| Model | Family | Adjustment | IRR for eelgrass-at-site | 95% CI | p | Rows | Sites |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| NB: eelgrass only | Negative binomial | Survey effort only | 8.78 | 3.59–21.46 | <0.001 | 3,978 | 133 |
-| NB: + habitat | Negative binomial | Survey effort + habitat | 5.15 | 2.45–10.84 | <0.001 | 3,978 | 133 |
-| NB: + basin | Negative binomial | Survey effort + basin | 6.06 | 1.67–21.95 | 0.006 | 3,978 | 133 |
-| NB: + basin + habitat | Negative binomial | Survey effort + basin + habitat | 4.28 | 1.49–12.27 | 0.007 | 3,978 | 133 |
-| Poisson: eelgrass only | Poisson | Survey effort only | 9.03 | 3.80–21.47 | <0.001 | 3,978 | 133 |
-| Poisson: + habitat | Poisson | Survey effort + habitat | 5.57 | 2.65–11.69 | <0.001 | 3,978 | 133 |
-| Poisson: + basin | Poisson | Survey effort + basin | 6.32 | 2.23–17.90 | <0.001 | 3,978 | 133 |
-| Poisson: + basin + habitat | Poisson | Survey effort + basin + habitat | 3.84 | 1.65–8.94 | 0.002 | 3,978 | 133 |
-
-### S Table 3. Primary adjusted count-model terms
-
-Primary negative-binomial model adjusted for basin and survey-level habitat. Reference categories were Central basin and Natural Reef habitat. The focal eelgrass term is listed first; basin and habitat covariates are then ranked by incidence-rate ratio within term group.
-
-| Primary adjusted model term | Term group | IRR | 95% CI | p |
-| --- | --- | --- | --- | --- |
-| Eelgrass recorded at site | Focal eelgrass term | 4.28 | 1.49–12.27 | 0.007 |
-| Basin: Hood Canal | Basin covariate | 36.39 | 9.13–145.14 | <0.001 |
-| Basin: Whidbey | Basin covariate | 27.96 | 10.31–75.85 | <0.001 |
-| Basin: Strait of Juan de Fuca | Basin covariate | 18.92 | 7.24–49.43 | <0.001 |
-| Basin: Strait of Georgia | Basin covariate | 18.00 | 5.56–58.30 | <0.001 |
-| Basin: Admiralty Inlet | Basin covariate | 4.13 | 1.15–14.89 | 0.030 |
-| Basin: Howe Sound | Basin covariate | 2.07 | 0.37–11.55 | 0.406 |
-| Basin: San Juan | Basin covariate | 1.25 | 0.24–6.45 | 0.787 |
-| Basin: South | Basin covariate | 0.21 | 0.04–1.14 | 0.070 |
-| Habitat: Soft Bottom | Habitat covariate | 3.12 | 1.31–7.42 | 0.010 |
-| Habitat: Eelgrass | Habitat covariate | 1.34 | 0.63–2.87 | 0.450 |
-| Habitat: Artificial Reef | Habitat covariate | 1.17 | 0.41–3.33 | 0.769 |
-| Habitat: Kelp Forest | Habitat covariate | 0.64 | 0.29–1.43 | 0.281 |
-| Habitat: Sponge Garden | Habitat covariate | 0.00 | 0.00–0.00 | <0.001 |
-
-### S Table 4. Descriptive habitat-by-eelgrass and basin-by-eelgrass cells
-
-Sparse descriptive cells had fewer than 3 sites, fewer than 20 survey rows, or zero total P. helianthoides. Sparse flags are descriptive subgroup cautions, not exclusions from the count models. Rows are ranked by mean encounter rate within habitat and basin groupings.
-
-| Grouping | Group | Eelgrass status | Rows | Sites | Survey hours | P. helianthoides | Mean encounter rate hr^-1 | SE | Sparse descriptive cell |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| Habitat × eelgrass | Soft Bottom | Eelgrass at site | 536 | 32 | 105.0 | 1,484 | 12.97 | 1.05 | No |
-| Habitat × eelgrass | Eelgrass | Eelgrass at site | 243 | 34 | 31.2 | 175 | 4.10 | 0.67 | No |
-| Habitat × eelgrass | Artificial Reef | Eelgrass at site | 548 | 16 | 131.5 | 523 | 3.14 | 0.44 | No |
-| Habitat × eelgrass | Kelp Forest | Eelgrass at site | 48 | 4 | 13.2 | 31 | 1.93 | 0.57 | No |
-| Habitat × eelgrass | Soft Bottom | No eelgrass at site | 316 | 41 | 52.0 | 73 | 1.39 | 0.37 | No |
-| Habitat × eelgrass | Natural Reef | Eelgrass at site | 368 | 20 | 80.1 | 95 | 1.30 | 0.28 | No |
-| Habitat × eelgrass | Natural Reef | No eelgrass at site | 1,377 | 78 | 290.9 | 229 | 0.77 | 0.13 | No |
-| Habitat × eelgrass | Artificial Reef | No eelgrass at site | 468 | 17 | 126.4 | 39 | 0.20 | 0.06 | No |
-| Habitat × eelgrass | Kelp Forest | No eelgrass at site | 59 | 17 | 13.6 | 2 | 0.03 | 0.03 | No |
-| Habitat × eelgrass | Sponge Garden | Eelgrass at site | 3 | 1 | 1.0 | 0 | 0.00 | 0.00 | Yes |
-| Habitat × eelgrass | Sponge Garden | No eelgrass at site | 12 | 2 | 3.1 | 0 | 0.00 | 0.00 | Yes |
-| Basin × eelgrass | Whidbey | Eelgrass at site | 506 | 6 | 122.5 | 1,940 | 16.88 | 1.13 | No |
-| Basin × eelgrass | Strait of Georgia | Eelgrass at site | 4 | 1 | 0.5 | 3 | 5.73 | 3.31 | Yes |
-| Basin × eelgrass | Hood Canal | Eelgrass at site | 143 | 4 | 27.9 | 141 | 5.17 | 0.77 | No |
-| Basin × eelgrass | Strait of Juan de Fuca | No eelgrass at site | 18 | 5 | 10.1 | 20 | 4.42 | 2.24 | Yes |
-| Basin × eelgrass | Strait of Juan de Fuca | Eelgrass at site | 177 | 4 | 40.3 | 200 | 4.36 | 0.78 | No |
-| Basin × eelgrass | Hood Canal | No eelgrass at site | 354 | 19 | 66.5 | 242 | 3.39 | 0.51 | No |
-| Basin × eelgrass | Admiralty Inlet | Eelgrass at site | 90 | 3 | 15.9 | 7 | 0.57 | 0.28 | No |
-| Basin × eelgrass | Admiralty Inlet | No eelgrass at site | 270 | 5 | 85.6 | 33 | 0.53 | 0.27 | No |
-| Basin × eelgrass | Central | Eelgrass at site | 501 | 10 | 98.3 | 15 | 0.20 | 0.10 | No |
-| Basin × eelgrass | Howe Sound | No eelgrass at site | 158 | 9 | 30.0 | 4 | 0.20 | 0.14 | No |
-| Basin × eelgrass | Central | No eelgrass at site | 350 | 15 | 73.5 | 24 | 0.18 | 0.09 | No |
-| Basin × eelgrass | San Juan | No eelgrass at site | 656 | 35 | 121.5 | 14 | 0.08 | 0.03 | No |
-| Basin × eelgrass | South | Eelgrass at site | 162 | 3 | 29.5 | 2 | 0.07 | 0.05 | No |
-| Basin × eelgrass | Whidbey | No eelgrass at site | 363 | 6 | 87.9 | 6 | 0.06 | 0.03 | No |
-| Basin × eelgrass | Howe Sound | Eelgrass at site | 21 | 1 | 3.8 | 0 | 0.00 | 0.00 | Yes |
-| Basin × eelgrass | Strait of Georgia | No eelgrass at site | 4 | 1 | 0.5 | 0 | 0.00 | 0.00 | Yes |
-| Basin × eelgrass | San Juan | Eelgrass at site | 142 | 2 | 23.2 | 0 | 0.00 | 0.00 | Yes |
-| Basin × eelgrass | South | No eelgrass at site | 59 | 4 | 10.5 | 0 | 0.00 | 0.00 | Yes |
-
-### S Table 5. Length distribution-shape analyses
-
-KS D is the two-sample Kolmogorov-Smirnov distance. Energy distance is a complementary distribution-shape statistic. Overall and habitat-specific site-eelgrass tests use site-label permutation p-values; S2 within-panel habitat-pair rows show site-cluster bootstrap intervals and individual-level KS q-values only as sensitivity values. Non-sparse contrasts are ranked by KS D within each analysis block.
-
-| Panel/contrast | Comparison | N individuals | N sites | KS D | KS CI or p/q | Energy distance | Energy CI or p/q | Sparse |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| Soft Bottom only | Eelgrass at site vs No eelgrass at site | 1,052 vs 59 | 11 vs 10 | 0.623 | p=0.001; q=0.006 | 4.009 | p=0.001; q=0.005 | No |
-| Natural Reef only | Eelgrass at site vs No eelgrass at site | 98 vs 180 | 9 vs 23 | 0.316 | p=0.370; q=0.616 | 1.953 | p=0.344; q=0.573 | No |
-| Overall positive length distribution | Eelgrass at site vs No eelgrass at site | 1,698 vs 256 | 17 vs 31 | 0.259 | p=0.110; q=0.275 | 1.600 | p=0.051; q=0.126 | No |
-| Kelp Forest only | Eelgrass at site vs No eelgrass at site | 22 vs 2 | 2 vs 1 | 0.409 | p=1.000; q=1.000 | 1.828 | p=1.000; q=1.000 | Yes |
-| Artificial Reef only | Eelgrass at site vs No eelgrass at site | 384 vs 15 | 5 vs 5 | 0.353 | p=0.659; q=0.824 | 1.566 | p=0.643; q=0.803 | Yes |
-| S2 panel: Eelgrass at site | Eelgrass vs Artificial Reef | 142 vs 384 | 6 vs 5 | 0.513 | 0.22–0.81 | 2.475 | 0.85–4.77 | No |
-| S2 panel: Eelgrass at site | Soft Bottom vs Eelgrass | 1,052 vs 142 | 11 vs 6 | 0.459 | 0.20–0.59 | 2.038 | 0.80–2.72 | No |
-| S2 panel: Eelgrass at site | Eelgrass vs Natural Reef | 142 vs 98 | 6 vs 9 | 0.441 | 0.21–0.91 | 3.112 | 1.04–6.21 | No |
-| S2 panel: Eelgrass at site | Soft Bottom vs Natural Reef | 1,052 vs 98 | 11 vs 9 | 0.406 | 0.24–0.86 | 2.192 | 1.26–5.12 | No |
-| S2 panel: Eelgrass at site | Artificial Reef vs Natural Reef | 384 vs 98 | 5 vs 9 | 0.371 | 0.23–0.81 | 1.970 | 1.20–4.69 | No |
-| S2 panel: Eelgrass at site | Soft Bottom vs Artificial Reef | 1,052 vs 384 | 11 vs 5 | 0.123 | 0.05–0.67 | 0.549 | 0.17–3.44 | No |
-| S2 panel: No eelgrass at site | Soft Bottom vs Natural Reef | 59 vs 180 | 10 vs 23 | 0.502 | 0.18–0.72 | 3.820 | 0.89–5.37 | No |
-
-### S Table 6. ShoreZone random-forest model and top prediction-loss features
-
-#### S Table 6A. Model performance
-
-| Metric | Value |
-| --- | --- |
-| Survey sites with complete ShoreZone features | 104 |
-| One-hot encoded ShoreZone features | 77 |
-| Cross-validated R^2, mean ± SD | 0.104 ± 0.263 |
-| Prediction vs observed Pearson r | 0.291 |
-| Prediction vs observed p | 0.003 |
-| RMSE, individuals hr^-1 | 5.08 |
-| MAE, individuals hr^-1 | 2.64 |
-
-#### S Table 6B. Top ShoreZone prediction-loss features
-
-| Feature | Prediction loss | SE |
-| --- | --- | --- |
-| Eelgrass: continuous | 0.292 | 0.065 |
-| BC shoreline type: Sand beach | 0.069 | 0.028 |
-| Low-exposure sand/gravel habitat | 0.050 | 0.013 |
-| Oyster beds: absent | 0.036 | 0.006 |
-| Oyster beds: patchy | 0.009 | 0.004 |
-| Fucus band: patchy | 0.009 | 0.002 |
-| Eelgrass: absent | 0.005 | 0.002 |
-| Supratidal + two intertidal + subtidal components | 0.005 | 0.003 |
-| Eelgrass: patchy | 0.004 | 0.003 |
-| Ulva green algae: absent | 0.003 | 0.002 |
-
-### S Table 7. ShoreZone group contrasts and eelgrass agreement tests
-
-#### S Table 7A. Protected-exposure by continuous-eelgrass group summaries
-
-| Exposure group | ShoreZone eelgrass group | Sites | Mean encounter rate hr^-1 | SE | Median encounter rate hr^-1 | P. helianthoides | Survey hours |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| Protected / very protected | Eelgrass: continuous | 6 | 15.29 | 5.97 | 11.75 | 1,931 | 110.6 |
-| Protected / very protected | Other | 41 | 1.80 | 0.45 | 0.10 | 333 | 269.6 |
-| Other exposure | Other | 62 | 1.01 | 0.32 | 0.00 | 336 | 429.6 |
-| Other exposure | Eelgrass: continuous | 2 | 1.00 | 1.00 | 1.00 | 1 | 1.7 |
-
-#### S Table 7B. Protected-exposure and continuous-eelgrass group tests
-
-| Contrast | Test | Statistic | p |
-| --- | --- | --- | --- |
-| protected_continuous_eelgrass_vs_all_other | Mann-Whitney U | 532.50 | 0.003 |
-| continuous_eelgrass_vs_other_zos | Mann-Whitney U | 631.00 | 0.008 |
-| four_fig4b_groups | Kruskal-Wallis | 11.42 | 0.010 |
-| protected_or_very_protected_vs_other_exposure | Mann-Whitney U | 1863.00 | 0.023 |
-
-#### S Table 7C. ShoreZone eelgrass versus survey-recorded eelgrass agreement tests
-
-| Agreement contrast | Test | Statistic | df | p | Effect | Effect value |
-| --- | --- | --- | --- | --- | --- | --- |
-| Three-category ShoreZone eelgrass by survey-recorded eelgrass | chi-square | 12.09 | 2 | 0.002 | Cramers V | 0.341 |
-| Any ShoreZone eelgrass by survey-recorded eelgrass | Fisher exact | 3.55 |  | 0.005 | phi | 0.265 |
-
-### S Table 8. Settlement experiment details
-
-| Exp. | Fertilization date  | Cross                 | Rearing temp (°C) | Exposure age (dpf) | Treatments / exposures                                                                          | Reps per treatment | Larvae per rep | Exposure volume (mL) |
-| ---- | ------------------- | --------------------- | ----------------- | ------------------ | ----------------------------------------------------------------------------------------------- | ------------------ | -------------- | -------------------- |
-| 1    | 01/26/23            | 1F × 3M (all wild)    | 9-11 (ambient)    | 85                 | Coralline algae; eelgrass leaves; MFSW                                                          | 3                  | 15             | 150                  |
-| 2    | 02/08/24            | 4F × 7M (all F1)      | 12                | 47                 | Coralline algae; eelgrass leaves; eelgrass stems; eelgrass rhizomes                             | 3                  | 15             | 150                  |
-| 3    | 03/06/25 & 03/10/25 | 4M × 7F (wild and F1) | 15                | 60 & 56            | Coralline algae, eelgrass leaves, necrotic eelgrass leaves, simulated wrack, eelgrass seedlings | 5                  | 15             | 75                   |
-| 4    | 02/19/24            | 1M (wild) × 1F (F1)   | 12                | 73                 | Choice: 50% eelgrass leaves, 50% necrotic eelgrass leaves                                       | 4                  | 9              | 75                   |
-
-## How to use this repository
+| Fig 1. Map of survey sites and encounter rates | [PNG](outputs/publication_figures/sources/Fig1_site_map.png) / [PDF](outputs/publication_figures/sources/Fig1_site_map.pdf) | [TIFF](outputs/publication_figures/submission/Fig1.tif) | [`figure_1_site_map.py`](code/figure_1_site_map.py) |
+| Fig 2. Encounter rates and size distributions | [PNG](outputs/publication_figures/sources/Fig2_habitat_eelgrass_size.png) / [PDF](outputs/publication_figures/sources/Fig2_habitat_eelgrass_size.pdf) | [TIFF](outputs/publication_figures/submission/Fig2.tif) | [`figure_2_habitat_eelgrass_size.py`](code/figure_2_habitat_eelgrass_size.py) |
+| Fig 3. Encounter rates by basin and eelgrass status | [PNG](outputs/publication_figures/sources/Fig3_basin_eelgrass_encounter_rate.png) / [PDF](outputs/publication_figures/sources/Fig3_basin_eelgrass_encounter_rate.pdf) | [TIFF](outputs/publication_figures/submission/Fig3.tif) | [`figure_3_basin_eelgrass_encounter_rate.py`](code/figure_3_basin_eelgrass_encounter_rate.py) |
+| Fig 4. ShoreZone predictors and protected-exposure encounter rates | [PNG](outputs/publication_figures/sources/Fig4_shorezone.png) / [PDF](outputs/publication_figures/sources/Fig4_shorezone.pdf) | [TIFF](outputs/publication_figures/submission/Fig4.tif) | [`figure_4_shorezone.py`](code/figure_4_shorezone.py) |
+| Fig 5. Settlement experiments testing larval responses | [PNG](outputs/publication_figures/sources/Fig5_settlement_experiments.png) / [PDF](outputs/publication_figures/sources/Fig5_settlement_experiments.pdf) | [TIFF](outputs/publication_figures/submission/Fig5.tif) | [`figure_5_settlement_experiments.py`](code/figure_5_settlement_experiments.py) |
+
+### Supporting figures and tables
+
+- [S1 Fig: survey statistical summary](outputs/publication_figures/sources/S1_survey_statistical_summary.png)
+- [S2 Fig: size distributions by habitat and site eelgrass status](outputs/publication_figures/sources/S2_length_distribution_by_habitat_eelgrass_status.png)
+- [S3 Fig: ShoreZone and survey-recorded eelgrass classifications](outputs/publication_figures/sources/S3_shorezone_vs_diver_eelgrass.png)
+- [S4 Fig: ShoreZone eelgrass categories and encounter rates](outputs/publication_figures/sources/S4_Fig_continuous_eelgrass_encounter_map.png)
+- [S5 Fig: survey effort and basin map](outputs/publication_figures/sources/S5_Fig_effort_basin_map.png)
+- [Supporting Tables S1–S10](outputs/publication_figures/supplemental_tables/supplemental_statistical_tables.md)
+- [Machine-readable and rendered supplemental tables](outputs/publication_figures/supplemental_tables/)
 
 ## Quick start
 
-From the repository root:
+The project uses Python 3.11 in a Conda environment. From the repository root,
+set `CONDA_BIN` to your Conda or Miniforge executable:
 
 ```bash
-/home/weertman/miniforge3/bin/conda env create -f code/environment.yml
-./scripts/build_publication_outputs
+export CONDA_BIN=/path/to/conda
+"$CONDA_BIN" env create -f code/environment.yml
+CONDA_BIN="$CONDA_BIN" ./scripts/build_publication_outputs
 ```
 
-If the environment already exists:
+To update an existing environment:
 
 ```bash
-/home/weertman/miniforge3/bin/conda env update -n star_meadow -f code/environment.yml --prune
-./scripts/build_publication_outputs
+export CONDA_BIN=/path/to/conda
+"$CONDA_BIN" env update -n seastar_nebula -f code/environment.yml --prune
+CONDA_BIN="$CONDA_BIN" ./scripts/build_publication_outputs
 ```
 
-The build command runs the publication statistical analyses, figure scripts, ShoreZone summary script, and supplemental-table builders. Outputs are written under:
-
-```text
-outputs/publication_figures/
-```
-
-`./scripts/run_pipeline` is kept as a compatibility wrapper and calls the same publication-only build script.
-
-## Environment
-
-The intended environment is documented in `ENVIRONMENT.md` and specified in:
-
-```text
-code/environment.yml
-```
-
-On the analysis workstation, the canonical Conda executable is:
-
-```text
-/home/weertman/miniforge3/bin/conda
-```
-
-The expected environment name is:
-
-```text
-star_meadow
-```
-
-Do not run the analysis with bare system `python3`; the system Python on the analysis workstation lacks several required packages.
-
-To verify the environment:
+The build script defaults to the `seastar_nebula` environment. Override the
+environment name when needed:
 
 ```bash
-/home/weertman/miniforge3/bin/conda run -n star_meadow python --version
-/home/weertman/miniforge3/bin/conda run -n star_meadow python - <<'PY'
-import pandas, numpy, matplotlib, seaborn, scipy, sklearn, geopandas, fiona, pyproj, shapely, folium, joblib, statsmodels
-print('StarMeadow environment ready')
-PY
+CONDA_BIN=/path/to/conda ENV_NAME=my_environment ./scripts/build_publication_outputs
 ```
 
-## Repository layout
+[`scripts/run_pipeline`](scripts/run_pipeline) is a compatibility wrapper for
+the same publication build. See [`ENVIRONMENT.md`](ENVIRONMENT.md) for the
+workstation-specific environment record.
+
+Map figures download CARTO raster tiles during rendering, so rebuilding them
+requires network access. The environment specification uses version lower
+bounds rather than a lockfile; a newly solved environment is therefore not
+guaranteed to reproduce files bit for bit.
+
+## Data and analysis conventions
+
+### Survey inputs
+
+- [`data/PycnoCountCLean_12_31_2025.csv`](data/PycnoCountCLean_12_31_2025.csv):
+  survey-row counts, effort, habitat, basin, and site identifiers.
+- [`data/PycnoLengthCLean_12_31_2025.csv`](data/PycnoLengthCLean_12_31_2025.csv):
+  individual length records used for distribution-shape analyses.
+- [`data/Site_LatLong.csv`](data/Site_LatLong.csv): coordinates used for maps
+  and spatial joins.
+
+The canonical count table contains 3,998 rows, 139 sites, and 10 basins. The
+active manuscript analysis excludes Queen Charlotte Strait and requires the
+fields used by the models, yielding 3,978 rows, 133 sites, and 9 basins. The
+exact inclusion audit is in
+[`diver_stats_input_audit.csv`](outputs/publication_figures/stats/diver_stats_input_audit.csv).
+
+The source table currently parses from 2020-07-04 through 2026-08-06 after
+handling a known date typo. The 2026 records and date/file-name mismatch remain
+curation questions; do not infer a narrower survey period from the input
+filename. See [`docs/DATA_NOTES.md`](docs/DATA_NOTES.md) for the current data
+contract and known issues.
+
+`Site_LatLong.csv` contains exact site locations. Confirm data-sharing
+permissions before public release if any coordinates are sensitive.
+
+### Definitions and inference
+
+- **Eelgrass at site** means that at least one survey row for that site has
+  `HabitatType == "Eelgrass"`; it does not mean that every transect at the site
+  was eelgrass habitat.
+- **Encounter rate** is the descriptive number of individuals per survey hour.
+  Formal count models use raw counts with `log(Survey.Time / 60)` as an effort
+  offset rather than treating calculated rates as the response.
+- Count-model standard errors are clustered by site. Length analyses use
+  site-aware permutation or bootstrap procedures because measurements are
+  clustered within sites.
+- Legacy filenames may contain `diver`; manuscript-facing language uses
+  `survey`.
+
+### ShoreZone inputs
+
+The full Washington State DNR ShoreZone FileGDB is not tracked. The repository
+keeps source metadata plus the minimal derived inputs used by the manuscript:
+
+- [`site_shorezone_pycno_summary.csv`](outputs/15_shorezone_site_analysis/site_shorezone_pycno_summary.csv)
+- [`shorezone_ZOS_UNIT_proportions.csv`](outputs/15_shorezone_site_analysis/shorezone_ZOS_UNIT_proportions.csv)
+- [`feature_importance_permutation.csv`](outputs/16_shorezone_recovery_analysis/feature_importance_permutation.csv)
+
+The active preprocessing script assigns each survey site the nearest ShoreZone
+segment within 3 km. These products are nearest-segment attributes, not the
+250 m buffer summaries described in older project documentation.
+
+### Settlement experiment inputs
+
+[`data/settlement_experiments/`](data/settlement_experiments/) contains the
+public, project-owned data surface for the settlement analyses:
+
+- `experimental_details.csv` records the four manuscript experiments.
+- `summary_inputs/` contains normalized mean and standard-error tables used for
+  panel reconstruction.
+- `rdata_exports/` contains tracked CSV exports of collaborator R objects.
+- Figure 5 image assets are retained with the experiment data.
+
+[`code/settlement_experiments.py`](code/settlement_experiments.py) loads these
+exports, recreates binomial GLMs and selected contrasts, and writes manuscript
+statistics. The original collaborator RData workspace is private and ignored;
+the tracked CSV exports are the public reproducibility boundary.
+
+## How the repository is organized
 
 ```text
-StarMeadow/
-├── README.md
-├── ENVIRONMENT.md
+SeastarNebula/
 ├── code/
-│   ├── figure_*.py                         # main manuscript figure scripts
-│   ├── supplemental_figure_*.py            # supplemental figure scripts
-│   ├── diver_only_stats_for_report.py      # survey count-model analysis
+│   ├── figure_*.py                       # main figure builders
+│   ├── supplemental_figure_*.py          # supporting figure builders
+│   ├── diver_only_stats_for_report.py    # effort-offset count models
 │   ├── length_distribution_shape_stats_for_report.py
-│   ├── 15_shorezone_site_analysis.py       # retained ShoreZone preprocessing script
-│   ├── 16_shorezone_recovery_analysis.py   # retained ShoreZone modeling script
+│   ├── settlement_experiments.py         # settlement data and GLMs
+│   ├── 15_shorezone_site_analysis.py     # retained ShoreZone preprocessing
+│   ├── 16_shorezone_recovery_analysis.py # retained ShoreZone modeling
 │   ├── utils.py
 │   └── shorezone_utils.py
 ├── data/
-│   ├── PycnoCountCLean_12_31_2025.csv
-│   ├── PycnoLengthCLean_12_31_2025.csv
-│   ├── Site_LatLong.csv
-│   └── state_DNR_ShoreZone/                # metadata only; full FileGDB not tracked
+│   ├── settlement_experiments/
+│   ├── state_DNR_ShoreZone/              # metadata; FileGDB not tracked
+│   └── canonical survey CSVs
 ├── docs/
 │   └── DATA_NOTES.md
 ├── scripts/
@@ -376,393 +232,71 @@ StarMeadow/
 │   ├── run_pipeline
 │   ├── analysis/
 │   └── tables/
+├── tests/
+│   └── test_settlement_experiments.py
 └── outputs/
-    ├── 15_shorezone_site_analysis/         # minimal derived ShoreZone inputs
-    ├── 16_shorezone_recovery_analysis/     # minimal derived ShoreZone inputs
-    └── publication_figures/                # manuscript figures, captions, stats, tables
+    ├── 15_shorezone_site_analysis/       # retained derived inputs
+    ├── 16_shorezone_recovery_analysis/   # retained derived inputs
+    └── publication_figures/              # manuscript deliverables
 ```
 
-## Data files
-
-Canonical manuscript input tables:
-
-| File | Purpose |
-|---|---|
-| `data/PycnoCountCLean_12_31_2025.csv` | Survey-row count data used for encounter-rate and count-model analyses. |
-| `data/PycnoLengthCLean_12_31_2025.csv` | Individual/row-level length data used for size-distribution analyses. |
-| `data/Site_LatLong.csv` | Site coordinates used for mapping and spatial joins. |
-| `data/state_DNR_ShoreZone/dnr_shorezone_metadata.xml` | Public ShoreZone metadata. |
-| `data/state_DNR_ShoreZone/dnr_shorezone_metadata.html` | Human-readable ShoreZone metadata. |
-
-Additional data notes and known quirks are documented in:
-
-```text
-docs/DATA_NOTES.md
-```
-
-Important coordinate note: `data/Site_LatLong.csv` contains exact site locations. Confirm sharing permissions before public release if exact locations are considered sensitive.
-
-## ShoreZone data policy
-
-The full Washington DNR ShoreZone FileGDB payload is not tracked in this sparse publication repository. Only metadata and the minimal derived products directly used by the manuscript are tracked.
-
-Tracked derived ShoreZone products:
-
-```text
-outputs/15_shorezone_site_analysis/site_shorezone_pycno_summary.csv
-outputs/15_shorezone_site_analysis/shorezone_ZOS_UNIT_proportions.csv
-outputs/16_shorezone_recovery_analysis/feature_importance_permutation.csv
-```
-
-These files support the current ShoreZone figures, tables, and manuscript text. For long-term public reproducibility, the preferred next improvement is to add a concise ShoreZone preprocessing note or script that downloads/locates the public source data and regenerates these minimal derived products.
-
-## Analysis scripts and generated outputs
-
-## Statistical analyses
-
-Survey count-model analysis:
-
-```text
-code/diver_only_stats_for_report.py
-```
-
-This script generates negative-binomial count models and Poisson sensitivity models, using survey duration as an effort offset and site-clustered standard errors. The main manuscript reports coefficients as incidence-rate ratios (IRRs).
-
-Length distribution-shape analysis:
-
-```text
-code/length_distribution_shape_stats_for_report.py
-```
-
-This script generates site-aware and descriptive length-distribution contrasts used by the manuscript, S2 Fig, S5 Fig, and supplemental tables.
-
-ShoreZone statistical summary:
-
-```text
-scripts/analysis/shorezone_stats_for_report.py
-```
-
-This script summarizes the ShoreZone model and group comparisons used in Fig 4, S3 Fig, S4 Fig, S5-related text, and supplemental tables.
-
-Primary statistical outputs are written to:
-
-```text
-outputs/publication_figures/stats/
-outputs/publication_figures/qc/shorezone_report_stats/   # generated locally; not tracked by default
-```
-
-```text
-scripts/analysis/shorezone_stats_for_report.py
-```
-
-This script summarizes the ShoreZone model and group comparisons used in Fig 4, S3 Fig, S4 Fig, S5-related text, and supplemental tables.
-
-Primary statistical outputs are written to:
-
-```text
-outputs/publication_figures/stats/
-outputs/publication_figures/qc/shorezone_report_stats/   # generated locally; not tracked by default
-```
-
-## Supplemental statistical tables
-
-The tables below summarize the statistical analyses that support the manuscript figures and results. The same content is maintained as a standalone supplemental-table file at `outputs/publication_figures/supplemental_tables/supplemental_statistical_tables.md`, with machine-readable CSV versions in the same directory. Count models used survey-effort offsets and `SiteName`-clustered standard errors; length analyses emphasize distribution-shape contrasts because individual measurements are clustered within sites; and ShoreZone analyses are treated as exploratory habitat-context analyses because the mapped biotic layers pre-date the biological surveys.
-
-### S Table 1. Survey analysis input summary
-
-| Quantity | Value |
-| --- | --- |
-| Survey rows | 3,978 |
-| Survey sites | 133 |
-| Basins | 9 |
-| Survey-level habitat categories | 6 |
-| Total survey effort, hours | 848.0 |
-| Total P. helianthoides observed | 2,651 |
-| Rows with zero P. helianthoides | 85.3% |
-| Positive individual length measurements | 1,954 |
-| Sites with positive length measurements | 48 |
-
-### S Table 2. Site-level eelgrass association across count models
-
-Incidence-rate ratios (IRRs) compare surveys at sites where eelgrass was recorded with surveys at sites where eelgrass was not recorded. All models include a survey-effort offset.
-
-| Model | Family | Adjustment | IRR for eelgrass-at-site | 95% CI | p | Rows | Sites |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| NB: eelgrass only | Negative binomial | Survey effort only | 8.78 | 3.59–21.46 | <0.001 | 3,978 | 133 |
-| NB: + habitat | Negative binomial | Survey effort + habitat | 5.15 | 2.45–10.84 | <0.001 | 3,978 | 133 |
-| NB: + basin | Negative binomial | Survey effort + basin | 6.06 | 1.67–21.95 | 0.006 | 3,978 | 133 |
-| NB: + basin + habitat | Negative binomial | Survey effort + basin + habitat | 4.28 | 1.49–12.27 | 0.007 | 3,978 | 133 |
-| Poisson: eelgrass only | Poisson | Survey effort only | 9.03 | 3.80–21.47 | <0.001 | 3,978 | 133 |
-| Poisson: + habitat | Poisson | Survey effort + habitat | 5.57 | 2.65–11.69 | <0.001 | 3,978 | 133 |
-| Poisson: + basin | Poisson | Survey effort + basin | 6.32 | 2.23–17.90 | <0.001 | 3,978 | 133 |
-| Poisson: + basin + habitat | Poisson | Survey effort + basin + habitat | 3.84 | 1.65–8.94 | 0.002 | 3,978 | 133 |
-
-### S Table 3. Primary adjusted count-model terms
-
-Primary negative-binomial model adjusted for basin and survey-level habitat. Reference categories were Central basin and Natural Reef habitat. The focal eelgrass term is listed first; basin and habitat covariates are then ranked by incidence-rate ratio within term group.
-
-| Primary adjusted model term | Term group | IRR | 95% CI | p |
-| --- | --- | --- | --- | --- |
-| Eelgrass recorded at site | Focal eelgrass term | 4.28 | 1.49–12.27 | 0.007 |
-| Basin: Hood Canal | Basin covariate | 36.39 | 9.13–145.14 | <0.001 |
-| Basin: Whidbey | Basin covariate | 27.96 | 10.31–75.85 | <0.001 |
-| Basin: Strait of Juan de Fuca | Basin covariate | 18.92 | 7.24–49.43 | <0.001 |
-| Basin: Strait of Georgia | Basin covariate | 18.00 | 5.56–58.30 | <0.001 |
-| Basin: Admiralty Inlet | Basin covariate | 4.13 | 1.15–14.89 | 0.030 |
-| Basin: Howe Sound | Basin covariate | 2.07 | 0.37–11.55 | 0.406 |
-| Basin: San Juan | Basin covariate | 1.25 | 0.24–6.45 | 0.787 |
-| Basin: South | Basin covariate | 0.21 | 0.04–1.14 | 0.070 |
-| Habitat: Soft Bottom | Habitat covariate | 3.12 | 1.31–7.42 | 0.010 |
-| Habitat: Eelgrass | Habitat covariate | 1.34 | 0.63–2.87 | 0.450 |
-| Habitat: Artificial Reef | Habitat covariate | 1.17 | 0.41–3.33 | 0.769 |
-| Habitat: Kelp Forest | Habitat covariate | 0.64 | 0.29–1.43 | 0.281 |
-| Habitat: Sponge Garden | Habitat covariate | 0.00 | 0.00–0.00 | <0.001 |
-
-### S Table 4. Descriptive habitat-by-eelgrass and basin-by-eelgrass cells
-
-Sparse descriptive cells had fewer than 3 sites, fewer than 20 survey rows, or zero total P. helianthoides. Sparse flags are descriptive subgroup cautions, not exclusions from the count models. Rows are ranked by mean encounter rate within habitat and basin groupings.
-
-| Grouping | Group | Eelgrass status | Rows | Sites | Survey hours | P. helianthoides | Mean encounter rate hr^-1 | SE | Sparse descriptive cell |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| Habitat × eelgrass | Soft Bottom | Eelgrass at site | 536 | 32 | 105.0 | 1,484 | 12.97 | 1.05 | No |
-| Habitat × eelgrass | Eelgrass | Eelgrass at site | 243 | 34 | 31.2 | 175 | 4.10 | 0.67 | No |
-| Habitat × eelgrass | Artificial Reef | Eelgrass at site | 548 | 16 | 131.5 | 523 | 3.14 | 0.44 | No |
-| Habitat × eelgrass | Kelp Forest | Eelgrass at site | 48 | 4 | 13.2 | 31 | 1.93 | 0.57 | No |
-| Habitat × eelgrass | Soft Bottom | No eelgrass at site | 316 | 41 | 52.0 | 73 | 1.39 | 0.37 | No |
-| Habitat × eelgrass | Natural Reef | Eelgrass at site | 368 | 20 | 80.1 | 95 | 1.30 | 0.28 | No |
-| Habitat × eelgrass | Natural Reef | No eelgrass at site | 1,377 | 78 | 290.9 | 229 | 0.77 | 0.13 | No |
-| Habitat × eelgrass | Artificial Reef | No eelgrass at site | 468 | 17 | 126.4 | 39 | 0.20 | 0.06 | No |
-| Habitat × eelgrass | Kelp Forest | No eelgrass at site | 59 | 17 | 13.6 | 2 | 0.03 | 0.03 | No |
-| Habitat × eelgrass | Sponge Garden | Eelgrass at site | 3 | 1 | 1.0 | 0 | 0.00 | 0.00 | Yes |
-| Habitat × eelgrass | Sponge Garden | No eelgrass at site | 12 | 2 | 3.1 | 0 | 0.00 | 0.00 | Yes |
-| Basin × eelgrass | Whidbey | Eelgrass at site | 506 | 6 | 122.5 | 1,940 | 16.88 | 1.13 | No |
-| Basin × eelgrass | Strait of Georgia | Eelgrass at site | 4 | 1 | 0.5 | 3 | 5.73 | 3.31 | Yes |
-| Basin × eelgrass | Hood Canal | Eelgrass at site | 143 | 4 | 27.9 | 141 | 5.17 | 0.77 | No |
-| Basin × eelgrass | Strait of Juan de Fuca | No eelgrass at site | 18 | 5 | 10.1 | 20 | 4.42 | 2.24 | Yes |
-| Basin × eelgrass | Strait of Juan de Fuca | Eelgrass at site | 177 | 4 | 40.3 | 200 | 4.36 | 0.78 | No |
-| Basin × eelgrass | Hood Canal | No eelgrass at site | 354 | 19 | 66.5 | 242 | 3.39 | 0.51 | No |
-| Basin × eelgrass | Admiralty Inlet | Eelgrass at site | 90 | 3 | 15.9 | 7 | 0.57 | 0.28 | No |
-| Basin × eelgrass | Admiralty Inlet | No eelgrass at site | 270 | 5 | 85.6 | 33 | 0.53 | 0.27 | No |
-| Basin × eelgrass | Central | Eelgrass at site | 501 | 10 | 98.3 | 15 | 0.20 | 0.10 | No |
-| Basin × eelgrass | Howe Sound | No eelgrass at site | 158 | 9 | 30.0 | 4 | 0.20 | 0.14 | No |
-| Basin × eelgrass | Central | No eelgrass at site | 350 | 15 | 73.5 | 24 | 0.18 | 0.09 | No |
-| Basin × eelgrass | San Juan | No eelgrass at site | 656 | 35 | 121.5 | 14 | 0.08 | 0.03 | No |
-| Basin × eelgrass | South | Eelgrass at site | 162 | 3 | 29.5 | 2 | 0.07 | 0.05 | No |
-| Basin × eelgrass | Whidbey | No eelgrass at site | 363 | 6 | 87.9 | 6 | 0.06 | 0.03 | No |
-| Basin × eelgrass | Howe Sound | Eelgrass at site | 21 | 1 | 3.8 | 0 | 0.00 | 0.00 | Yes |
-| Basin × eelgrass | Strait of Georgia | No eelgrass at site | 4 | 1 | 0.5 | 0 | 0.00 | 0.00 | Yes |
-| Basin × eelgrass | San Juan | Eelgrass at site | 142 | 2 | 23.2 | 0 | 0.00 | 0.00 | Yes |
-| Basin × eelgrass | South | No eelgrass at site | 59 | 4 | 10.5 | 0 | 0.00 | 0.00 | Yes |
-
-### S Table 5. Length distribution-shape analyses
-
-KS D is the two-sample Kolmogorov-Smirnov distance. Energy distance is a complementary distribution-shape statistic. Overall and habitat-specific site-eelgrass tests use site-label permutation p-values; S2 within-panel habitat-pair rows show site-cluster bootstrap intervals and individual-level KS q-values only as sensitivity values. Non-sparse contrasts are ranked by KS D within each analysis block.
-
-| Panel/contrast | Comparison | N individuals | N sites | KS D | KS CI or p/q | Energy distance | Energy CI or p/q | Sparse |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| Soft Bottom only | Eelgrass at site vs No eelgrass at site | 1,052 vs 59 | 11 vs 10 | 0.623 | p=0.001; q=0.006 | 4.009 | p=0.001; q=0.005 | No |
-| Natural Reef only | Eelgrass at site vs No eelgrass at site | 98 vs 180 | 9 vs 23 | 0.316 | p=0.370; q=0.616 | 1.953 | p=0.344; q=0.573 | No |
-| Overall positive length distribution | Eelgrass at site vs No eelgrass at site | 1,698 vs 256 | 17 vs 31 | 0.259 | p=0.110; q=0.275 | 1.600 | p=0.051; q=0.126 | No |
-| Kelp Forest only | Eelgrass at site vs No eelgrass at site | 22 vs 2 | 2 vs 1 | 0.409 | p=1.000; q=1.000 | 1.828 | p=1.000; q=1.000 | Yes |
-| Artificial Reef only | Eelgrass at site vs No eelgrass at site | 384 vs 15 | 5 vs 5 | 0.353 | p=0.659; q=0.824 | 1.566 | p=0.643; q=0.803 | Yes |
-| S2 panel: Eelgrass at site | Eelgrass vs Artificial Reef | 142 vs 384 | 6 vs 5 | 0.513 | 0.22–0.81 | 2.475 | 0.85–4.77 | No |
-| S2 panel: Eelgrass at site | Soft Bottom vs Eelgrass | 1,052 vs 142 | 11 vs 6 | 0.459 | 0.20–0.59 | 2.038 | 0.80–2.72 | No |
-| S2 panel: Eelgrass at site | Eelgrass vs Natural Reef | 142 vs 98 | 6 vs 9 | 0.441 | 0.21–0.91 | 3.112 | 1.04–6.21 | No |
-| S2 panel: Eelgrass at site | Soft Bottom vs Natural Reef | 1,052 vs 98 | 11 vs 9 | 0.406 | 0.24–0.86 | 2.192 | 1.26–5.12 | No |
-| S2 panel: Eelgrass at site | Artificial Reef vs Natural Reef | 384 vs 98 | 5 vs 9 | 0.371 | 0.23–0.81 | 1.970 | 1.20–4.69 | No |
-| S2 panel: Eelgrass at site | Soft Bottom vs Artificial Reef | 1,052 vs 384 | 11 vs 5 | 0.123 | 0.05–0.67 | 0.549 | 0.17–3.44 | No |
-| S2 panel: No eelgrass at site | Soft Bottom vs Natural Reef | 59 vs 180 | 10 vs 23 | 0.502 | 0.18–0.72 | 3.820 | 0.89–5.37 | No |
-
-### S Table 6. ShoreZone random-forest model and top prediction-loss features
-
-#### S Table 6A. Model performance
-
-| Metric | Value |
-| --- | --- |
-| Survey sites with complete ShoreZone features | 104 |
-| One-hot encoded ShoreZone features | 77 |
-| Cross-validated R^2, mean ± SD | 0.104 ± 0.263 |
-| Prediction vs observed Pearson r | 0.291 |
-| Prediction vs observed p | 0.003 |
-| RMSE, individuals hr^-1 | 5.08 |
-| MAE, individuals hr^-1 | 2.64 |
-
-#### S Table 6B. Top ShoreZone prediction-loss features
-
-| Feature | Prediction loss | SE |
-| --- | --- | --- |
-| Eelgrass: continuous | 0.292 | 0.065 |
-| BC shoreline type: Sand beach | 0.069 | 0.028 |
-| Low-exposure sand/gravel habitat | 0.050 | 0.013 |
-| Oyster beds: absent | 0.036 | 0.006 |
-| Oyster beds: patchy | 0.009 | 0.004 |
-| Fucus band: patchy | 0.009 | 0.002 |
-| Eelgrass: absent | 0.005 | 0.002 |
-| Supratidal + two intertidal + subtidal components | 0.005 | 0.003 |
-| Eelgrass: patchy | 0.004 | 0.003 |
-| Ulva green algae: absent | 0.003 | 0.002 |
-
-### S Table 7. ShoreZone group contrasts and eelgrass agreement tests
-
-#### S Table 7A. Protected-exposure by continuous-eelgrass group summaries
-
-| Exposure group | ShoreZone eelgrass group | Sites | Mean encounter rate hr^-1 | SE | Median encounter rate hr^-1 | P. helianthoides | Survey hours |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| Protected / very protected | Eelgrass: continuous | 6 | 15.29 | 5.97 | 11.75 | 1,931 | 110.6 |
-| Protected / very protected | Other | 41 | 1.80 | 0.45 | 0.10 | 333 | 269.6 |
-| Other exposure | Other | 62 | 1.01 | 0.32 | 0.00 | 336 | 429.6 |
-| Other exposure | Eelgrass: continuous | 2 | 1.00 | 1.00 | 1.00 | 1 | 1.7 |
-
-#### S Table 7B. Protected-exposure and continuous-eelgrass group tests
-
-| Contrast | Test | Statistic | p |
-| --- | --- | --- | --- |
-| protected_continuous_eelgrass_vs_all_other | Mann-Whitney U | 532.50 | 0.003 |
-| continuous_eelgrass_vs_other_zos | Mann-Whitney U | 631.00 | 0.008 |
-| four_fig4b_groups | Kruskal-Wallis | 11.42 | 0.010 |
-| protected_or_very_protected_vs_other_exposure | Mann-Whitney U | 1863.00 | 0.023 |
-
-#### S Table 7C. ShoreZone eelgrass versus survey-recorded eelgrass agreement tests
-
-| Agreement contrast | Test | Statistic | df | p | Effect | Effect value |
-| --- | --- | --- | --- | --- | --- | --- |
-| Three-category ShoreZone eelgrass by survey-recorded eelgrass | chi-square | 12.09 | 2 | 0.002 | Cramers V | 0.341 |
-| Any ShoreZone eelgrass by survey-recorded eelgrass | Fisher exact | 3.55 |  | 0.005 | phi | 0.265 |
-
-## Statistical analyses
-
-Survey count-model analysis:
-
-```text
-code/diver_only_stats_for_report.py
-```
-
-This script generates negative-binomial count models and Poisson sensitivity models, using survey duration as an effort offset and site-clustered standard errors. The main manuscript reports coefficients as incidence-rate ratios (IRRs).
-
-Length distribution-shape analysis:
-
-```text
-code/length_distribution_shape_stats_for_report.py
-```
-
-This script generates site-aware and descriptive length-distribution contrasts used by the manuscript, S2 Fig, S5 Fig, and supplemental tables.
-
-ShoreZone statistical summary:
-
-```text
-scripts/analysis/shorezone_stats_for_report.py
-```
-
-This script summarizes the ShoreZone model and group comparisons used in Fig 4, S3 Fig, S4 Fig, S5-related text, and supplemental tables.
-
-Primary statistical outputs are written to:
-
-```text
-outputs/publication_figures/stats/
-outputs/publication_figures/qc/shorezone_report_stats/   # generated locally; not tracked by default
-```
-
-## Supplemental statistical tables
-
-The combined supplemental table file is:
-
-```text
-outputs/publication_figures/supplemental_tables/supplemental_statistical_tables.md
-```
-
-Tracked table CSVs:
-
-```text
-outputs/publication_figures/supplemental_tables/table_s1_survey_analysis_input_summary.csv
-outputs/publication_figures/supplemental_tables/table_s2_count_model_eelgrass_association.csv
-outputs/publication_figures/supplemental_tables/table_s3_primary_count_model_terms.csv
-outputs/publication_figures/supplemental_tables/table_s4_descriptive_cells_and_sparse_flags.csv
-outputs/publication_figures/supplemental_tables/table_s5_length_distribution_shape_tests.csv
-outputs/publication_figures/supplemental_tables/table_s6a_shorezone_model_summary.csv
-outputs/publication_figures/supplemental_tables/table_s6b_shorezone_top_prediction_loss_features.csv
-outputs/publication_figures/supplemental_tables/table_s7a_shorezone_fig4b_group_summary.csv
-outputs/publication_figures/supplemental_tables/table_s7b_shorezone_fig4b_tests.csv
-outputs/publication_figures/supplemental_tables/table_s7c_shorezone_eelgrass_agreement_tests.csv
-```
-
-Table-building scripts:
-
-```text
-scripts/tables/build_supplemental_statistical_tables.py
-scripts/tables/build_doc_friendly_supplemental_tables.py
-scripts/tables/build_docx_supplemental_tables.py
-scripts/tables/build_google_docs_copy_paste_html.py
-```
-
-The Google Docs copy-paste HTML outputs are useful for manuscript drafting but are intentionally not tracked.
-
-## Captions and manuscript-facing outputs
-
-Captions are kept separately from figure images:
-
-```text
-outputs/publication_figures/captions.md
-```
-
-PLOS-style submission TIFFs are in:
-
-```text
-outputs/publication_figures/submission/
-```
-
-Editable/source PNG/PDF versions are in:
-
-```text
-outputs/publication_figures/sources/
-```
+The publication build runs survey and length statistics, ShoreZone summaries,
+main and supporting figures, settlement analyses, and supplemental-table
+builders. The numbered ShoreZone scripts are retained upstream workflows and
+are not executed by the publication build.
 
 ## Rebuilding individual components
 
-Run one script at a time with the Conda environment:
+Use the selected Conda environment to run a component directly:
 
 ```bash
-/home/weertman/miniforge3/bin/conda run -n star_meadow python code/figure_1_site_map.py
-/home/weertman/miniforge3/bin/conda run -n star_meadow python code/diver_only_stats_for_report.py
-/home/weertman/miniforge3/bin/conda run -n star_meadow python scripts/tables/build_supplemental_statistical_tables.py
+/path/to/conda run -n seastar_nebula python code/diver_only_stats_for_report.py
+/path/to/conda run -n seastar_nebula python code/figure_1_site_map.py
+/path/to/conda run -n seastar_nebula python code/figure_5_settlement_experiments.py
+/path/to/conda run -n seastar_nebula python scripts/tables/build_supplemental_statistical_tables.py
 ```
 
-Or rebuild the full publication surface:
+Primary statistics are written to
+[`outputs/publication_figures/stats/`](outputs/publication_figures/stats/).
+Figure data checks and ShoreZone report summaries are written under the ignored
+`outputs/publication_figures/qc/` tree.
+
+## Tests
+
+The current test suite covers settlement RData export, recreated GLMs and
+contrasts, Figure 5 inputs, and publication outputs:
 
 ```bash
-./scripts/build_publication_outputs
+/path/to/conda run -n seastar_nebula python -m unittest discover -s tests -v
 ```
 
-## What is intentionally excluded from GitHub
-
-The `.gitignore` is strict by design. It keeps local research history available on the analysis machine while preventing older or private material from becoming part of the public publication repository.
-
-Excluded from the GitHub-facing surface:
-
-- older exploratory scripts from the numbered pre-publication pipeline
-- older generated outputs under `outputs/01_*` through older analysis folders
-- the full ShoreZone FileGDB payload
-- internal manuscript drafts and collaborator planning notes
-- local QC/check/audit files
-- Google Docs copy-paste helper HTML/TSV/DOCX outputs
-- caches, logs, archives, local agent files, and operating-system cruft
-
-If a file is needed for the paper and is ignored, move it into one of the publication-facing paths or adjust `.gitignore` intentionally rather than force-adding ad hoc files.
+The suite is not read-only: it regenerates settlement exports, statistics, and
+Figure 5 outputs. Its RData export test also requires the ignored collaborator
+workspace, so that test cannot pass from a clean public clone using only the
+tracked CSV exports.
 
 ## Reproducibility status
 
-Current status:
+The tracked repository can inspect and rebuild many publication products from
+curated inputs, but it is not yet a clean-room raw-data reproduction package.
+Known limitations are:
 
-- publication figure scripts are tracked
-- final publication figure outputs are tracked
-- supplemental statistical tables are tracked
-- old exploratory pipeline code and outputs are not tracked on the publication branch
-- minimal derived ShoreZone inputs are tracked
-- full ShoreZone source data are not tracked
+1. The full third-party ShoreZone geodatabase is absent. Regenerating all
+   retained ShoreZone derivations requires restoring and documenting that
+   source; its acquisition URL, access terms, and derived-data regeneration
+   procedure still need to be recorded before public release.
+2. Regenerating settlement CSV exports requires the private collaborator RData
+   workspace. Downstream settlement analyses use the tracked exports.
+3. Map rendering fetches external CARTO tiles, and the dependency environment
+   is not locked to exact package builds.
 
-Known reproducibility caveat:
-
-The current repository contains derived ShoreZone inputs rather than the full third-party ShoreZone geodatabase. This keeps the repository small and publication-focused, but a fully independent public rerun from raw ShoreZone source data would require restoring or documenting the ShoreZone preprocessing step.
+Generated publication figures, captions, statistical reports, and supplemental
+tables are tracked. Local QC products, exploratory history, private collaborator
+materials, the ShoreZone FileGDB, caches, logs, and manuscript-working files are
+intentionally excluded.
 
 ## Citation and license
 
-Citation and license information should be added before public release, after the manuscript target, data-sharing permissions, and repository visibility are finalized.
+This repository is pre-release. Add citation metadata and a license only after
+the manuscript target, repository visibility, third-party data terms, and
+sharing permissions are finalized.

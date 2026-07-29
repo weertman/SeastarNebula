@@ -3,7 +3,7 @@ from pathlib import Path
 import html
 import pandas as pd
 
-ROOT = Path('/home/weertman/Documents/StarMeadow')
+ROOT = Path(__file__).resolve().parents[2]
 SUPP = ROOT / 'outputs' / 'publication_figures' / 'supplemental_tables'
 OUTDIR = SUPP / 'google_docs_copy_paste_html'
 OUTDIR.mkdir(parents=True, exist_ok=True)
