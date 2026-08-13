@@ -198,6 +198,7 @@ outputs/publication_figures/supplemental_tables/*
 
 # Internal/generated publication subdirectories
 outputs/publication_figures/qc/
+outputs/publication_figures/supplemental_tables/table_figures/qc/
 outputs/publication_figures/share/
 outputs/publication_figures/basemap_options/
 outputs/publication_figures/supplemental_tables/google_docs_copy_paste_html/
@@ -216,3 +217,26 @@ outputs/publication_figures/diver_only_stats_plan.md
 # Internal review/design helpers not part of the public publication pipeline
 # -----------------------------------------------------------------------------
 scripts/figure_1_basemap_options.py
+
+# -----------------------------------------------------------------------------
+# Manuscript working tree. These files carry author contact details, submission
+# metadata, and journal-template material that must not reach the public repo.
+# -----------------------------------------------------------------------------
+manuscript/
+docs/plans/
+*.docx
+/*.pdf
+
+# -----------------------------------------------------------------------------
+# LaTeX build artifacts and loose local scratch at the repository root
+# -----------------------------------------------------------------------------
+*.aux
+*.bbl
+*.blg
+*.out
+*.fls
+*.fdb_latexmk
+*.synctex.gz
+/test.*
+/*.png
+/Pycno_ScenicBeach_*.jpg

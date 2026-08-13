@@ -2,12 +2,12 @@
 set -euo pipefail
 
 REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-CONDA_BIN="${CONDA_BIN:-/home/weertman/miniforge3/bin/conda}"
+CONDA_BIN="${CONDA_BIN:-$(command -v conda || true)}"
 ENV_NAME="${ENV_NAME:-seastar_nebula}"
 
-if [[ ! -x "$CONDA_BIN" ]]; then
-  echo "Error: conda not found at $CONDA_BIN" >&2
-  echo "Set CONDA_BIN=/path/to/conda if needed." >&2
+if [[ -z "$CONDA_BIN" || ! -x "$CONDA_BIN" ]]; then
+  echo "Error: conda not found." >&2
+  echo "Set CONDA_BIN=/path/to/conda or put conda on PATH." >&2
   exit 1
 fi
 

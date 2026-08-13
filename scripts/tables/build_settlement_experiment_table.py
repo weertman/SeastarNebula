@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""Build the cleaned settlement-experiment details table from Jason's Table X.
+"""Build the cleaned settlement-experiment details table from the source Table X.
 
-The source text is a line-oriented export from Jason's draft table. This script
+The source text is a line-oriented export from the draft table. This script
 turns it into a clean CSV under ``data/settlement_experiments/`` and a
 publication-facing CSV/Markdown copy under ``outputs/publication_figures/``.
 """
@@ -52,7 +52,7 @@ PUBLICATION_COLUMNS = {
 
 
 def _collapse_multiline_source(lines: list[str]) -> list[str]:
-    """Collapse known wrapped cells from Jason's line-oriented table export."""
+    """Collapse known wrapped cells from the line-oriented table export."""
     rows: list[str] = []
     i = 0
     while i < len(lines):
@@ -74,7 +74,7 @@ def _collapse_multiline_source(lines: list[str]) -> list[str]:
 
 
 def parse_table_x(source: Path = SOURCE) -> pd.DataFrame:
-    """Parse Jason's Table X text export into one row per experiment."""
+    """Parse the Table X text export into one row per experiment."""
     lines = source.read_text(encoding="utf-8").splitlines()
     collapsed = _collapse_multiline_source(lines)
 

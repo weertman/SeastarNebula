@@ -1,18 +1,24 @@
-# Settlement experiment data contract
+# Settlement experiment data
 
-This directory is the project-owned, GitHub-facing data surface for Jason Hodin's sunflower-star larval settlement experiments.
+Tracked data for the larval settlement analyses. Everything downstream of this
+directory reads from these files, not from the original source workspace.
 
-The original collaborator handoff lives locally in `tmp_from_jason/` and should be treated as provenance/scratch, not as the final public data surface. That folder includes private correspondence, R workspace artifacts, rough plots, and uncurated/raw-ish files.
+Contents:
 
-Expected tracked contents:
+- `experimental_details.csv` — design parameters for each experiment: cross,
+  rearing temperature, exposure age, treatments, replicates, larvae per
+  replicate, and exposure volume.
+- `summary_inputs/` — treatment-level means and standard errors used for panel
+  reconstruction.
+- `rdata_exports/` — CSV exports of the source R data frames, one file per data
+  frame, plus `inventory.csv`.
+- `images/` — photographs used in Figure 5.
 
-- `experimental_details.csv` — cleaned version of Jason's Table X experimental details.
-- `summary_inputs/` — normalized copies of the summary mean/SE tables used to faithfully reproduce Jason's rough panels while raw extraction is in progress.
-- `rdata_exports/` — CSV exports from Jason's RData workspace. Python readers (`rdata`, `pyreadr`) rejected the current R 4.6/RDX3 workspace during setup, so extraction uses R itself via `Rscript` from the `seastar_nebula` Conda environment.
+Conventions:
 
-Rules:
-
-1. Keep source/provenance notes explicit enough to trace each table back to Jason's handoff.
-2. Do not commit private conversation transcripts or opaque R workspace files here.
-3. Preserve both unfiltered and filtered/no-KGB forms when raw data are available.
-4. Figure 5 should read from this directory and/or from `outputs/publication_figures/stats/`, not directly from rough PNG plots.
+1. Record enough provenance to trace each table to its source object.
+2. Do not commit correspondence or binary R workspace files here.
+3. Keep both unfiltered and filtered (no-KGB) forms where the raw data support
+   them.
+4. Figures read from this directory or from `outputs/publication_figures/stats/`,
+   never from draft plot images.

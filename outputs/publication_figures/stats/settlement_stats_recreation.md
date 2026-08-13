@@ -4,7 +4,7 @@ RData inventory rows: 10 data-frame exports.
 GLM recreation status: 8 fit, 0 failed.
 
 This pass recreates binomial GLM coefficient tables and selected link-scale Tukey pairwise contrasts from exported RData data frames.
-The contrast output is suitable for Figure 5 annotations where model/factor rows match Jason transcript references.
+The contrast output is suitable for Figure 5 annotations where model/factor rows match source R transcript references.
 
 ## Fitted models
 - exp4_72hr_brown_vs_green_intercept (Exp4_sett_72hr): fit

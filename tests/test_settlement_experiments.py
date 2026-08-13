@@ -25,12 +25,12 @@ class SettlementExperimentTests(unittest.TestCase):
         self.assertTrue(inventory["n_rows"].gt(0).any())
 
         exported_csvs = [p for p in written if p.suffix == ".csv" and p.name != "inventory.csv"]
-        self.assertTrue(exported_csvs, "expected at least one data-frame CSV export from Jason's RData workspace")
+        self.assertTrue(exported_csvs, "expected at least one data-frame CSV export from the source RData workspace")
         non_empty_csvs = [p for p in exported_csvs if pd.read_csv(p).shape[0] > 0]
-        self.assertTrue(non_empty_csvs, "expected at least one non-empty data-frame CSV export from Jason's RData workspace")
+        self.assertTrue(non_empty_csvs, "expected at least one non-empty data-frame CSV export from the source RData workspace")
 
     def test_fit_binomial_glm_matches_exp4_72hr_intercept_reference(self):
-        # Jason's R transcript reports Exp4 72 hr healthy-vs-necrotic choice as:
+        # The source R transcript reports Exp4 72 hr healthy-vs-necrotic choice as:
         # glm(cbind(sett_brown, sett_green) ~ 1), intercept 1.3437, p = 0.00338.
         df = pd.DataFrame(
             {

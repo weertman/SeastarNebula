@@ -39,7 +39,7 @@ ACCEPTED_MISSING_COORD_FILE = (
 # candidate basemaps for clean U.S.+Canada coastline definition.
 CARTO_POSITRON_TILE_URL = "https://a.basemaps.cartocdn.com/light_nolabels/{z}/{x}/{y}.png"
 CARTO_ATTRIBUTION = "Basemap: CARTO Positron, © OpenStreetMap contributors"
-USER_AGENT = "SeastarNebula manuscript figure draft (contact: willemweertman)"
+USER_AGENT = "SeastarNebula/1.0 (+https://github.com/weertman/SeastarNebula)"
 WEB_MERCATOR_LIMIT = 20037508.342789244
 MAP_MAX_LAT = 50.0  # Exclude north Vancouver Island / Queen Charlotte Strait sites from Fig 1 extent.
 

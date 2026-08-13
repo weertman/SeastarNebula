@@ -1,87 +1,59 @@
-# SeastarNebula Python Environment
+# Python environment
 
-This file documents the Python environment used to rebuild the publication-facing SeastarNebula analyses and figures.
+The analysis code targets Python 3.11 in a Conda environment named
+`seastar_nebula`, specified by `code/environment.yml`.
 
-## Summary
-
-- Repository path on the analysis workstation: `/home/weertman/Documents/SeastarNebula`
-- Environment manager: Miniforge/Conda
-- Conda executable on the analysis workstation: `/home/weertman/miniforge3/bin/conda`
-- Environment name: `seastar_nebula`
-- Environment specification: `code/environment.yml`
-- Preferred build command: `./scripts/build_publication_outputs`
-
-Do not use bare system `python3` for analysis runs on the analysis workstation. The system Python lacks several required packages used by the publication scripts.
-
-## Create the environment
-
-From the repository root:
+## Create or update the environment
 
 ```bash
-/home/weertman/miniforge3/bin/conda env create -f code/environment.yml
+conda env create -f code/environment.yml
+conda env update -n seastar_nebula -f code/environment.yml --prune
 ```
 
-## Update an existing environment
+If `conda` is not on `PATH`, set `CONDA_BIN` to the executable and pass it to
+the build script.
 
-If the environment already exists and dependencies change:
+## Verify
 
 ```bash
-/home/weertman/miniforge3/bin/conda env update -n seastar_nebula -f code/environment.yml --prune
+conda run -n seastar_nebula python --version
+conda run -n seastar_nebula python -c "import pandas, numpy, matplotlib, seaborn, scipy, sklearn, geopandas, fiona, pyproj, shapely, folium, joblib, statsmodels"
 ```
-
-## Verify the environment
-
-```bash
-/home/weertman/miniforge3/bin/conda run -n seastar_nebula python --version
-/home/weertman/miniforge3/bin/conda run -n seastar_nebula python - <<'PY'
-import pandas, numpy, matplotlib, seaborn, scipy, sklearn, geopandas, fiona, pyproj, shapely, folium, joblib, statsmodels
-print('SeastarNebula environment ready')
-PY
-```
-
-The analysis workstation environment has been verified with Python 3.11 and the packages listed in `code/environment.yml`.
 
 ## Rebuild publication outputs
-
-Preferred command:
 
 ```bash
 ./scripts/build_publication_outputs
 ```
 
-Compatibility wrapper:
+`scripts/run_pipeline` is a compatibility wrapper for the same build. Both
+resolve `conda` from `CONDA_BIN` or `PATH`, use `ENV_NAME` (default
+`seastar_nebula`), and write to `outputs/publication_figures/`.
 
-```bash
-./scripts/run_pipeline
-```
-
-Both commands run the publication-facing analysis scripts and write outputs under:
-
-```text
-outputs/publication_figures/
-```
-
-The build includes:
+The build runs, in order:
 
 1. survey count-model analysis
 2. length distribution-shape analysis
-3. ShoreZone statistical summaries
-4. main manuscript figures
-5. supplemental figures
+3. main manuscript figures
+4. supplemental figures
+5. ShoreZone statistical summaries
 6. supplemental statistical tables
 
-## Run an individual script
-
-Examples:
+## Run a single component
 
 ```bash
-/home/weertman/miniforge3/bin/conda run -n seastar_nebula python code/figure_1_site_map.py
-/home/weertman/miniforge3/bin/conda run -n seastar_nebula python code/diver_only_stats_for_report.py
-/home/weertman/miniforge3/bin/conda run -n seastar_nebula python scripts/tables/build_supplemental_statistical_tables.py
+conda run -n seastar_nebula python code/figure_1_site_map.py
+conda run -n seastar_nebula python code/diver_only_stats_for_report.py
+conda run -n seastar_nebula python scripts/tables/build_supplemental_statistical_tables.py
 ```
 
 ## Notes
 
-- `code/run_all.py` was part of the older exploratory pipeline and is not part of the sparse publication repository.
-- Some script names still contain historical `diver` terminology. Manuscript-facing language should use `survey`.
-- Generated local QC files, old exploratory outputs, and full ShoreZone FileGDB data are intentionally ignored by Git.
+- The system Python is not sufficient; several required packages are only in
+  the Conda environment.
+- Regenerating the settlement CSV exports requires `Rscript`. It is resolved
+  from `RSCRIPT_BIN`, `PATH`, or the active Conda prefix.
+- `environment.yml` uses version lower bounds rather than pinned builds, so a
+  newly solved environment is not guaranteed to reproduce outputs byte for byte.
+- Some script names retain historical `diver` terminology; manuscript-facing
+  language uses `survey`.

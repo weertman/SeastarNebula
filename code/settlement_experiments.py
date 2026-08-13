@@ -1,19 +1,19 @@
 """Settlement-experiment data and statistics helpers for SeastarNebula Figure 5.
 
-This module is the Python-facing bridge for Jason Hodin's larval settlement
-experiment handoff. It deliberately separates three layers:
+Layers are kept separate:
 
-1. local collaborator provenance in ``tmp_from_jason/``;
-2. project-owned analysis-ready tables in ``data/settlement_experiments/``;
+1. untracked source workspace in ``tmp_from_jason/``;
+2. tracked analysis-ready tables in ``data/settlement_experiments/``;
 3. publication outputs in ``outputs/publication_figures/``.
 
-The first implementation phase establishes structure only. RData extraction,
-filtering, and GLM/contrast recreation will be implemented here next.
+Only layers 2 and 3 are part of the public repository. Layer 1 is required to
+regenerate the CSV exports but not to run any downstream analysis.
 """
 from __future__ import annotations
 
 from dataclasses import dataclass
 import json
+import os
 import shutil
 import subprocess
 from pathlib import Path
@@ -25,7 +25,7 @@ from scipy.stats import norm, studentized_range
 import statsmodels.api as sm
 
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
-JASON_SOURCE_DIR = PROJECT_ROOT / "tmp_from_jason"
+SOURCE_HANDOFF_DIR = PROJECT_ROOT / "tmp_from_jason"
 SETTLEMENT_DATA_DIR = PROJECT_ROOT / "data" / "settlement_experiments"
 SUMMARY_INPUT_DIR = SETTLEMENT_DATA_DIR / "summary_inputs"
 RDATA_EXPORT_DIR = SETTLEMENT_DATA_DIR / "rdata_exports"
@@ -33,14 +33,14 @@ PUBLICATION_DIR = PROJECT_ROOT / "outputs" / "publication_figures"
 STATS_DIR = PUBLICATION_DIR / "stats"
 QC_DIR = PUBLICATION_DIR / "qc"
 
-TABLE_X_SOURCE = JASON_SOURCE_DIR / "Table X Experimental details.txt"
+TABLE_X_SOURCE = SOURCE_HANDOFF_DIR / "Table X Experimental details.txt"
 EXPERIMENTAL_DETAILS_CSV = SETTLEMENT_DATA_DIR / "experimental_details.csv"
-RDATA_SOURCE = JASON_SOURCE_DIR / "RData"
+RDATA_SOURCE = SOURCE_HANDOFF_DIR / "RData"
 
 SUMMARY_SOURCE_FILES = {
-    "exp1_attachment_settlement": JASON_SOURCE_DIR / "Exp1.csv",
-    "exp3_five_treatment_settlement": JASON_SOURCE_DIR / "Exp3.csv",
-    "exp4_choice_timecourse": JASON_SOURCE_DIR / "Exp4.csv",
+    "exp1_attachment_settlement": SOURCE_HANDOFF_DIR / "Exp1.csv",
+    "exp3_five_treatment_settlement": SOURCE_HANDOFF_DIR / "Exp3.csv",
+    "exp4_choice_timecourse": SOURCE_HANDOFF_DIR / "Exp4.csv",
 }
 
 TREATMENT_LABELS = {
@@ -74,17 +74,17 @@ SUMMARY_SOURCES: tuple[SettlementSource, ...] = (
     SettlementSource(
         "exp1_attachment_settlement",
         SUMMARY_SOURCE_FILES["exp1_attachment_settlement"],
-        "Jason summary means/SEs for settlement and attachment in experiment 1.",
+        "Source summary means/SEs for settlement and attachment in experiment 1.",
     ),
     SettlementSource(
         "exp3_five_treatment_settlement",
         SUMMARY_SOURCE_FILES["exp3_five_treatment_settlement"],
-        "Jason summary means/SEs for the five-treatment settlement panel.",
+        "Source summary means/SEs for the five-treatment settlement panel.",
     ),
     SettlementSource(
         "exp4_choice_timecourse",
         SUMMARY_SOURCE_FILES["exp4_choice_timecourse"],
-        "Jason summary means/SEs for the healthy-vs-necrotic choice experiment.",
+        "Source summary means/SEs for the healthy-vs-necrotic choice experiment.",
     ),
 )
 
@@ -103,7 +103,7 @@ def require_file(path: Path) -> Path:
 
 
 def load_summary_inputs() -> dict[str, pd.DataFrame]:
-    """Load Jason's summary CSVs from the local handoff folder.
+    """Load the source summary CSVs from the local handoff folder.
 
     These tables contain means and standard errors only. They are useful for
     plot scaffolding, but not sufficient for final reproducible statistics.
@@ -120,14 +120,14 @@ def load_experimental_details(path: Path = EXPERIMENTAL_DETAILS_CSV) -> pd.DataF
 
 
 def normalize_treatment_label(value: object) -> str:
-    """Map Jason/R treatment labels to publication-facing labels."""
+    """Map source R treatment labels to publication-facing labels."""
     text = "" if pd.isna(value) else str(value).replace("\n", " ").strip()
     text = " ".join(text.split())
     return TREATMENT_LABELS.get(text, text)
 
 
 def export_summary_inputs() -> list[Path]:
-    """Write normalized copies of Jason's summary CSVs to the data contract dir."""
+    """Write normalized copies of the source summary CSVs to the data contract dir."""
     ensure_settlement_dirs()
     written: list[Path] = []
     for name, df in load_summary_inputs().items():
@@ -148,10 +148,12 @@ def _safe_export_name(name: str) -> str:
 
 
 def _rscript_binary() -> str | None:
-    """Find Rscript, including the documented SeastarNebula Conda env location."""
+    """Find Rscript on PATH, in ``RSCRIPT_BIN``, or in the active Conda prefix."""
+    conda_prefix = os.environ.get("CONDA_PREFIX")
     candidates = [
+        os.environ.get("RSCRIPT_BIN"),
         shutil.which("Rscript"),
-        "/home/weertman/miniforge3/envs/seastar_nebula/bin/Rscript",
+        f"{conda_prefix}/bin/Rscript" if conda_prefix else None,
     ]
     for candidate in candidates:
         if candidate and Path(candidate).exists():
@@ -160,7 +162,7 @@ def _rscript_binary() -> str | None:
 
 
 def _export_rdata_tables_with_rscript() -> list[Path]:
-    """Use R itself to export data frames from Jason's workspace.
+    """Use R itself to export data frames from the source workspace.
 
     Python readers currently reject this R 4.6/RDX3 workspace, so the most faithful
     bridge is to let R load the workspace and write plain CSVs.
@@ -168,7 +170,7 @@ def _export_rdata_tables_with_rscript() -> list[Path]:
     rscript = _rscript_binary()
     if rscript is None:
         raise RuntimeError(
-            "Rscript is required to export Jason's RData workspace; install r-base "
+            "Rscript is required to export the source RData workspace; install r-base "
             "in the seastar_nebula environment or provide Rscript on PATH."
         )
 
@@ -204,7 +206,7 @@ for (nm in objects) {
       n_rows = nrow(obj),
       n_columns = ncol(obj),
       columns = paste(names(obj), collapse = ";"),
-      export_path = out_path,
+      export_path = out_name,
       stringsAsFactors = FALSE
     )
     idx <- idx + 1
@@ -223,14 +225,23 @@ write.csv(inventory, file.path(out_dir, "inventory.csv"), row.names = FALSE, na 
         check=True,
         cwd=PROJECT_ROOT,
     )
-    inventory = pd.read_csv(RDATA_EXPORT_DIR / "inventory.csv")
-    written = [RDATA_EXPORT_DIR / "inventory.csv", script_path]
-    written.extend(Path(path) for path in inventory.get("export_path", []))
+    inventory_path = RDATA_EXPORT_DIR / "inventory.csv"
+    inventory = pd.read_csv(inventory_path)
+    # R only knows the absolute output directory; rewrite to repository-relative
+    # paths so the tracked inventory does not record a local filesystem layout.
+    relative_dir = RDATA_EXPORT_DIR.relative_to(PROJECT_ROOT).as_posix()
+    inventory["export_path"] = [
+        f"{relative_dir}/{Path(name).name}" for name in inventory.get("export_path", [])
+    ]
+    inventory.to_csv(inventory_path, index=False)
+
+    written = [inventory_path, script_path]
+    written.extend(PROJECT_ROOT / path for path in inventory["export_path"])
     return written
 
 
 def export_rdata_tables() -> list[Path]:
-    """Export all data frames from Jason's RData workspace to CSV.
+    """Export all data frames from the source RData workspace to CSV.
 
     Writes one CSV per R data frame plus ``inventory.csv`` under
     ``data/settlement_experiments/rdata_exports``.
@@ -411,7 +422,7 @@ def write_settlement_stats_outputs() -> list[Path]:
             "failures": "sett_green",
             "terms": "1",
             "response": "sett_brown vs sett_green",
-            "reference": "Jason R transcript p = 0.00338",
+            "reference": "source R transcript p = 0.00338",
         },
         {
             "model": "exp5_all_treat_plus_team",
@@ -420,7 +431,7 @@ def write_settlement_stats_outputs() -> list[Path]:
             "failures": "fail",
             "terms": "C(treat) + C(team)",
             "response": "success vs fail",
-            "reference": "Jason R transcript teamKGB p = 0.00114",
+            "reference": "source R transcript teamKGB p = 0.00114",
         },
         {
             "model": "exp5_no_kgb_treat_plus_team",
@@ -429,7 +440,7 @@ def write_settlement_stats_outputs() -> list[Path]:
             "failures": "fail",
             "terms": "C(treat) + C(team)",
             "response": "success vs fail",
-            "reference": "Jason R transcript no-KGB treatment model",
+            "reference": "source R transcript no-KGB treatment model",
             "pairwise_factor": "treat",
             "pairwise_average_over": ["team"],
         },
@@ -440,7 +451,7 @@ def write_settlement_stats_outputs() -> list[Path]:
             "failures": "fail_settle",
             "terms": "C(treat)",
             "response": "settled vs not settled",
-            "reference": "Jason R transcript Exp1 settlement model",
+            "reference": "source R transcript Exp1 settlement model",
         },
         {
             "model": "exp1_attachment_by_treat",
@@ -449,7 +460,7 @@ def write_settlement_stats_outputs() -> list[Path]:
             "failures": "fail_attach",
             "terms": "C(treat)",
             "response": "attached vs not attached",
-            "reference": "Jason R transcript Exp1 attachment model",
+            "reference": "source R transcript Exp1 attachment model",
         },
         {
             "model": "exp1_attached_settled_by_treat",
@@ -458,7 +469,7 @@ def write_settlement_stats_outputs() -> list[Path]:
             "failures": "fail_att_sett",
             "terms": "C(treat)",
             "response": "attached+settled vs other",
-            "reference": "Jason R transcript Exp1 attached+settled model",
+            "reference": "source R transcript Exp1 attached+settled model",
         },
         {
             "model": "exp2_settlement_by_treat",
@@ -467,7 +478,7 @@ def write_settlement_stats_outputs() -> list[Path]:
             "failures": "fail",
             "terms": "C(treat)",
             "response": "success vs fail",
-            "reference": "Jason R transcript Exp2 treatment model",
+            "reference": "source R transcript Exp2 treatment model",
             "pairwise_factor": "treat",
         },
         {
@@ -477,7 +488,7 @@ def write_settlement_stats_outputs() -> list[Path]:
             "failures": "fail",
             "terms": "C(cue)",
             "response": "success vs fail",
-            "reference": "Jason R transcript Exp3 cue model",
+            "reference": "source R transcript Exp3 cue model",
             "pairwise_factor": "cue",
         },
     ]
@@ -556,7 +567,7 @@ def write_settlement_stats_outputs() -> list[Path]:
         f"GLM recreation status: {fitted} fit, {len(failed)} failed.",
         "",
         "This pass recreates binomial GLM coefficient tables and selected link-scale Tukey pairwise contrasts from exported RData data frames.",
-        "The contrast output is suitable for Figure 5 annotations where model/factor rows match Jason transcript references.",
+        "The contrast output is suitable for Figure 5 annotations where model/factor rows match source R transcript references.",
         "",
         "## Fitted models",
     ]
@@ -573,7 +584,7 @@ def write_settlement_stats_outputs() -> list[Path]:
 
 
 def expected_source_files() -> Iterable[Path]:
-    """Return local provenance files expected for the Jason handoff."""
+    """Return local provenance files expected in the source handoff folder."""
     yield TABLE_X_SOURCE
     yield RDATA_SOURCE
     yield from SUMMARY_SOURCE_FILES.values()

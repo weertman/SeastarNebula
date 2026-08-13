@@ -1,23 +1,31 @@
 # RData exports
 
-Python-friendly CSV exports from Jason's local `tmp_from_jason/RData` workspace.
+CSV exports of the data frames in the source R workspace. These are the public
+reproducibility boundary for the settlement analyses: the workspace itself is not
+tracked, but every downstream analysis reads only these CSVs.
 
-Extraction is implemented in `code/settlement_experiments.py` with `Rscript`, because Python readers (`rdata` 1.0.0 and `pyreadr` 0.5.6) rejected this R 4.6/RDX3 workspace during setup.
+Export is implemented in `code/settlement_experiments.py`. It shells out to
+`Rscript` because the Python readers `rdata` (1.0.0) and `pyreadr` (0.5.6) do not
+support the R 4.6 / RDX3 workspace format. `Rscript` is resolved from
+`RSCRIPT_BIN`, `PATH`, or the active Conda prefix.
 
-Generated products:
+Contents:
 
-- `inventory.csv` — exported R data-frame names, classes, dimensions, columns, and CSV paths.
+- `inventory.csv` — exported object names, classes, dimensions, columns, and
+  repository-relative CSV paths.
 - one CSV per exported R data frame.
-- `export_rdata_frames.R` — small generated bridge script used by the Python exporter.
+- `export_rdata_frames.R` — the generated bridge script used by the exporter.
 
-Current important tables include:
+Tables used by the manuscript analyses:
 
-- `exp1_sett.csv`
-- `exp2_sett.csv`
-- `exp3_sett.csv`
-- `exp4_sett.csv`
-- `exp4_sett_72hr.csv`
-- `exp5_sett.csv`
-- `exp5_sett_nokgb.csv`
+| File | Contents |
+|---|---|
+| `exp1_sett.csv` | Experiment 1 attachment and settlement counts |
+| `exp2_sett.csv` | Experiment 2 treatment counts |
+| `exp3_sett.csv` | Experiment 3 cue counts |
+| `exp4_sett.csv` | Experiment 4 choice counts at 24 hr |
+| `exp4_sett_72hr.csv` | Experiment 4 choice counts at 72 hr |
+| `exp5_sett.csv` | Experiment 5 settlement counts, all teams |
+| `exp5_sett_nokgb.csv` | Experiment 5 settlement counts, KGB team excluded |
 
-Do not place the opaque original RData file here unless the team explicitly decides it is suitable for the public repository.
+Do not add the binary RData workspace to this directory.
