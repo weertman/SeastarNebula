@@ -7,18 +7,17 @@ Circle size encodes site-level encounter rate per survey hour:
 Circle color encodes whether eelgrass was recorded at that site in the survey data.
 """
 
-from io import BytesIO
 from pathlib import Path
 import math
 
+import geopandas as gpd
 import numpy as np
 import pandas as pd
 import matplotlib as mpl
 import matplotlib.pyplot as plt
 from matplotlib.lines import Line2D
 from matplotlib.patches import Patch, Rectangle
-from PIL import Image
-import requests
+from PIL import Image, ImageDraw
 
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
 DATA_DIR = PROJECT_ROOT / "data"
@@ -35,11 +34,17 @@ ACCEPTED_MISSING_COORD_FILE = (
     / "missing_coordinate_candidates"
     / "Fig1_missing_coordinate_candidates_for_review.csv"
 )
-# Basemap: CARTO Positron no-label raster tiles, selected after comparing
-# candidate basemaps for clean U.S.+Canada coastline definition.
-CARTO_POSITRON_TILE_URL = "https://a.basemaps.cartocdn.com/light_nolabels/{z}/{x}/{y}.png"
-CARTO_ATTRIBUTION = "Basemap: CARTO Positron, © OpenStreetMap contributors"
-USER_AGENT = "SeastarNebula/1.0 (+https://github.com/weertman/SeastarNebula)"
+# Public-domain Natural Earth 1:10m vectors (CC0 / Public Domain, PLOS CC BY 4.0 compliant).
+BASEMAP_DIR = DATA_DIR / "basemaps"
+NE_LAND_FILE = BASEMAP_DIR / "ne_10m_land_westcoast.gpkg"
+NE_ADMIN0_FILE = BASEMAP_DIR / "ne_10m_admin0_borders_westcoast.gpkg"
+NE_ADMIN1_FILE = BASEMAP_DIR / "ne_10m_admin1_lines_westcoast.gpkg"
+BASEMAP_ATTRIBUTION = "Basemap: Natural Earth 1:10m (Public Domain)"
+WATER_RGB = (212, 218, 220)
+LAND_RGB = (245, 245, 243)
+COASTLINE_RGB = (168, 176, 180)
+BORDER_RGB = (150, 155, 160)
+ADMIN1_RGB = (196, 199, 202)
 WEB_MERCATOR_LIMIT = 20037508.342789244
 MAP_MAX_LAT = 50.0  # Exclude north Vancouver Island / Queen Charlotte Strait sites from Fig 1 extent.
 
@@ -109,9 +114,9 @@ def load_site_data() -> tuple[pd.DataFrame, pd.DataFrame]:
         site["TotalPycno"] / site["TotalSurveyMinutes"] * 60,
         np.nan,
     )
-    # Circle size uses the site mean encounter rate, normalized to the maximum
-    # site mean in the plotted data. Keep the total-effort rate in QC output.
-    site["EncounterRateHr"] = site["MeanEncounterRateHr"]
+    # Circle size uses site-level total encounter rate (total count / total effort hours),
+    # matching the ShoreZone and GLMM analyses without inflating short surveys.
+    site["EncounterRateHr"] = site["TotalEncounterRateHr"]
 
     site["site_key"] = site["SiteName"].map(normalize_site_name)
     coords = coords[[
@@ -169,33 +174,94 @@ def tile_bounds_mercator(x: int, y: int, zoom: int) -> tuple[float, float, float
     return minx, maxx, miny, maxy
 
 
-def fetch_carto_tile(x: int, y: int, zoom: int) -> Image.Image:
-    """Fetch one CARTO Positron no-label tile."""
-    url = CARTO_POSITRON_TILE_URL.format(x=x, y=y, z=zoom)
-    response = requests.get(url, headers={"User-Agent": USER_AGENT}, timeout=20)
-    response.raise_for_status()
-    return Image.open(BytesIO(response.content)).convert("RGB")
+def _mercator_coords_to_pixels(coords, extent: tuple[float, float, float, float], width: int, height: int):
+    minx, maxx, miny, maxy = extent
+    xs = (coords[:, 0] - minx) / (maxx - minx) * (width - 1)
+    ys = (maxy - coords[:, 1]) / (maxy - miny) * (height - 1)
+    return [(float(px), float(py)) for px, py in zip(xs, ys)]
+
+
+def _draw_polygon_geom(draw: ImageDraw.ImageDraw, geom, extent, width: int, height: int) -> None:
+    if geom is None or geom.is_empty:
+        return
+    if geom.geom_type == "MultiPolygon":
+        for poly in geom.geoms:
+            _draw_polygon_geom(draw, poly, extent, width, height)
+        return
+    if geom.geom_type != "Polygon":
+        return
+    ext = np.asarray(geom.exterior.coords, dtype=float)
+    if len(ext) >= 3:
+        pts = _mercator_coords_to_pixels(ext, extent, width, height)
+        draw.polygon(pts, fill=LAND_RGB, outline=COASTLINE_RGB)
+    for interior in geom.interiors:
+        hole = np.asarray(interior.coords, dtype=float)
+        if len(hole) >= 3:
+            pts = _mercator_coords_to_pixels(hole, extent, width, height)
+            draw.polygon(pts, fill=WATER_RGB, outline=COASTLINE_RGB)
+
+
+def _draw_line_geom(draw: ImageDraw.ImageDraw, geom, extent, width: int, height: int, color, line_width: int = 1) -> None:
+    if geom is None or geom.is_empty:
+        return
+    if geom.geom_type == "MultiLineString":
+        for line in geom.geoms:
+            _draw_line_geom(draw, line, extent, width, height, color, line_width=line_width)
+        return
+    if geom.geom_type != "LineString":
+        return
+    arr = np.asarray(geom.coords, dtype=float)
+    if len(arr) >= 2:
+        pts = _mercator_coords_to_pixels(arr, extent, width, height)
+        draw.line(pts, fill=color, width=line_width)
+
+
+def load_public_domain_basemap(
+    bounds_lonlat: tuple[float, float, float, float],
+    zoom: int = 8,
+    *,
+    width_px: int | None = None,
+    include_admin1: bool = False,
+):
+    """Render an offline public-domain Natural Earth 1:10m basemap in Web Mercator.
+
+    Ocean water is filled with RGB (212, 218, 220) to match S5 basin flood-fill
+    semantics, and land polygons are filled with light warm gray.
+    """
+    min_lon, max_lon, min_lat, max_lat = bounds_lonlat
+    minx, miny = lonlat_to_mercator(min_lon, min_lat)
+    maxx, maxy = lonlat_to_mercator(max_lon, max_lat)
+    minx, maxx, miny, maxy = float(minx), float(maxx), float(miny), float(maxy)
+    extent = (minx, maxx, miny, maxy)
+
+    if width_px is None:
+        width_px = 1400 if zoom >= 7 else 600
+    aspect = (maxy - miny) / max(maxx - minx, 1.0)
+    height_px = max(200, int(round(width_px * aspect)))
+
+    img = Image.new("RGB", (width_px, height_px), WATER_RGB)
+    draw = ImageDraw.Draw(img)
+
+    land = gpd.read_file(NE_LAND_FILE, bbox=(min_lon - 0.5, min_lat - 0.5, max_lon + 0.5, max_lat + 0.5)).to_crs("EPSG:3857")
+    for geom in land.geometry:
+        _draw_polygon_geom(draw, geom, extent, width_px, height_px)
+
+    if include_admin1 and NE_ADMIN1_FILE.exists():
+        admin1 = gpd.read_file(NE_ADMIN1_FILE, bbox=(min_lon - 0.5, min_lat - 0.5, max_lon + 0.5, max_lat + 0.5)).to_crs("EPSG:3857")
+        for geom in admin1.geometry:
+            _draw_line_geom(draw, geom, extent, width_px, height_px, ADMIN1_RGB, line_width=1)
+
+    if NE_ADMIN0_FILE.exists():
+        admin0 = gpd.read_file(NE_ADMIN0_FILE, bbox=(min_lon - 0.5, min_lat - 0.5, max_lon + 0.5, max_lat + 0.5)).to_crs("EPSG:3857")
+        for geom in admin0.geometry:
+            _draw_line_geom(draw, geom, extent, width_px, height_px, BORDER_RGB, line_width=2 if zoom >= 7 else 1)
+
+    return img, extent
 
 
 def load_carto_basemap(bounds_lonlat: tuple[float, float, float, float], zoom: int = 8):
-    """Fetch and mosaic CARTO Positron tiles covering the lon/lat bounds."""
-    min_lon, max_lon, min_lat, max_lat = bounds_lonlat
-    x0, y1 = lonlat_to_tile(min_lon, min_lat, zoom)
-    x1, y0 = lonlat_to_tile(max_lon, max_lat, zoom)
-    xs = range(min(x0, x1), max(x0, x1) + 1)
-    ys = range(min(y0, y1), max(y0, y1) + 1)
-
-    mosaic = Image.new("RGB", (len(xs) * 256, len(ys) * 256), "white")
-    for ix, x in enumerate(xs):
-        for iy, y in enumerate(ys):
-            tile = fetch_carto_tile(x, y, zoom)
-            mosaic.paste(tile, (ix * 256, iy * 256))
-
-    minx, _, _, _ = tile_bounds_mercator(min(xs), min(ys), zoom)
-    _, maxx, _, _ = tile_bounds_mercator(max(xs), min(ys), zoom)
-    _, _, _, maxy = tile_bounds_mercator(min(xs), min(ys), zoom)
-    _, _, miny, _ = tile_bounds_mercator(min(xs), max(ys), zoom)
-    return mosaic, (minx, maxx, miny, maxy)
+    """Compatibility alias returning the public-domain Natural Earth basemap."""
+    return load_public_domain_basemap(bounds_lonlat, zoom=zoom, include_admin1=(zoom < 7))
 
 
 MIN_MARKER_AREA = 22.0
@@ -403,7 +469,7 @@ def make_figure(plot_df: pd.DataFrame) -> plt.Figure:
         Patch(facecolor=SEASTAR_NEBULA_COLORS["eelgrass"], edgecolor="black", label="Eelgrass recorded"),
         Patch(facecolor=SEASTAR_NEBULA_COLORS["no eelgrass"], edgecolor="black", label="No eelgrass recorded"),
         Line2D([], [], linestyle="", label=""),
-        Line2D([], [], linestyle="", label="Mean encounter rate\n($\\it{Pycnopodia}$ hr$^{-1}$)"),
+        Line2D([], [], linestyle="", label="Total encounter rate\n($\\it{Pycnopodia}$ hr$^{-1}$)"),
         *size_handles,
     ]
     legend = ax.legend(

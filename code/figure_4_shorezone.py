@@ -43,20 +43,20 @@ REFUGIA_ORDER = ["Protected / very protected", "Other exposure"]
 
 
 def setup_style():
-    mpl.rcParams.update({
-        "font.family": "Liberation Sans",
-        "font.size": 9,
-        "axes.labelsize": 9,
-        "xtick.labelsize": 8,
-        "ytick.labelsize": 8,
-        "legend.fontsize": 8,
-        "pdf.fonttype": 42,
-        "ps.fonttype": 42,
-    })
     sns.set_theme(style="white", rc={
         "font.family": "Liberation Sans",
         "axes.edgecolor": "#666666",
         "axes.linewidth": 0.8,
+    })
+    mpl.rcParams.update({
+        "font.family": "Liberation Sans",
+        "font.size": 8.5,
+        "axes.labelsize": 8.8,
+        "xtick.labelsize": 8.0,
+        "ytick.labelsize": 7.8,
+        "legend.fontsize": 7.8,
+        "pdf.fonttype": 42,
+        "ps.fonttype": 42,
     })
 
 
@@ -178,47 +178,66 @@ def load_panel_a(top_n: int = 15) -> pd.DataFrame:
     return df
 
 
-def load_panel_b() -> tuple[pd.DataFrame, pd.DataFrame]:
+def load_panel_b() -> tuple[pd.DataFrame, pd.DataFrame, bool]:
     site = pd.read_csv(SITE_SUMMARY_FILE)
     zos = pd.read_csv(ZOS_PROPORTIONS_FILE)
-    exp = pd.read_csv(EXP_PROPORTIONS_FILE)
-
-    df = site.merge(zos[["SiteName", "ZOS_UNIT_C"]], on="SiteName", how="left")
-    df = df.merge(
-        exp[["SiteName", "EXP_CLASS_P", "EXP_CLASS_VP"]],
-        on="SiteName",
-        how="left",
-    )
+    zos_abs = next(c for c in zos.columns if c.startswith("ZOS_UNIT_") and c.strip() == "ZOS_UNIT_")
+    df = site.merge(zos[["SiteName", "ZOS_UNIT_C", "ZOS_UNIT_P", zos_abs]], on="SiteName", how="left")
     df = df.dropna(subset=["MeanEncounterRate"]).copy()
-    df["ProtectedShoreZone"] = df[["EXP_CLASS_P", "EXP_CLASS_VP"]].fillna(False).any(axis=1)
-    df["RefugiaStatus"] = np.where(df["ProtectedShoreZone"], "Protected / very protected", "Other exposure")
-    df["ContinuousEelgrass"] = df["ZOS_UNIT_C"].fillna(False).astype(bool)
-    df["ContinuousEelgrassStatus"] = np.where(
-        df["ContinuousEelgrass"],
-        "Eelgrass: continuous",
-        "Other",
-    )
-    df["RefugiaStatus"] = pd.Categorical(df["RefugiaStatus"], REFUGIA_ORDER, ordered=True)
-    df["ContinuousEelgrassStatus"] = pd.Categorical(df["ContinuousEelgrassStatus"], EELGRASS_ORDER, ordered=True)
+    # Compute total-effort rate if TotalPycnoCount & TotalSurveyTime exist
+    if {"TotalPycnoCount", "TotalSurveyTime"}.issubset(df.columns):
+        df["TotalRateHr"] = np.where(df["TotalSurveyTime"] > 0, df["TotalPycnoCount"] / (df["TotalSurveyTime"] / 60.0), df["MeanEncounterRate"])
+    else:
+        df["TotalRateHr"] = df["MeanEncounterRate"]
 
-    summary = df.groupby(["RefugiaStatus", "ContinuousEelgrassStatus"], observed=False).agg(
-        sites=("SiteName", "nunique"),
-        mean_encounter_rate=("MeanEncounterRate", "mean"),
-        sd_encounter_rate=("MeanEncounterRate", "std"),
-        se_encounter_rate=("MeanEncounterRate", lambda x: x.std(ddof=1) / np.sqrt(x.count())),
-    ).reset_index()
-    summary = summary[summary["sites"] > 0].copy()
-    summary = summary.sort_values(["RefugiaStatus", "ContinuousEelgrassStatus"])
-    df.to_csv(QC_DIR / "Fig4_panel_B_refugia_continuous_eelgrass_plot_data.csv", index=False)
-    summary.to_csv(QC_DIR / "Fig4_panel_B_refugia_continuous_eelgrass_summary.csv", index=False)
-    return df, summary
+    has_exp = EXP_PROPORTIONS_FILE.exists()
+    if has_exp:
+        exp = pd.read_csv(EXP_PROPORTIONS_FILE)
+        df = df.merge(exp[["SiteName", "EXP_CLASS_P", "EXP_CLASS_VP"]], on="SiteName", how="left")
+        df["ProtectedShoreZone"] = df[["EXP_CLASS_P", "EXP_CLASS_VP"]].fillna(False).any(axis=1)
+        df["RefugiaStatus"] = np.where(df["ProtectedShoreZone"], "Protected / very protected", "Other exposure")
+        df["ContinuousEelgrass"] = df["ZOS_UNIT_C"].fillna(False).astype(bool)
+        df["ContinuousEelgrassStatus"] = np.where(df["ContinuousEelgrass"], "Eelgrass: continuous", "Other")
+        df["RefugiaStatus"] = pd.Categorical(df["RefugiaStatus"], REFUGIA_ORDER, ordered=True)
+        df["ContinuousEelgrassStatus"] = pd.Categorical(df["ContinuousEelgrassStatus"], EELGRASS_ORDER, ordered=True)
+        summary = df.groupby(["RefugiaStatus", "ContinuousEelgrassStatus"], observed=False).agg(
+            sites=("SiteName", "nunique"),
+            mean_encounter_rate=("TotalRateHr", "mean"),
+            median_encounter_rate=("TotalRateHr", "median"),
+            sd_encounter_rate=("TotalRateHr", "std"),
+            se_encounter_rate=("TotalRateHr", lambda x: x.std(ddof=1) / np.sqrt(x.count())),
+        ).reset_index()
+        summary = summary[summary["sites"] > 0].sort_values(["RefugiaStatus", "ContinuousEelgrassStatus"])
+        df.to_csv(QC_DIR / "Fig4_panel_B_refugia_continuous_eelgrass_plot_data.csv", index=False)
+        summary.to_csv(QC_DIR / "Fig4_panel_B_refugia_continuous_eelgrass_summary.csv", index=False)
+    else:
+        # Clean fallback when untracked shorezone_EXP_CLASS_proportions.csv is absent:
+        # plot individual site rates across the 3 tracked ShoreZone ZOS_UNIT eelgrass classes.
+        df["ShoreZoneEelgrass"] = np.where(
+            df["ZOS_UNIT_C"].fillna(False).astype(bool), "Continuous",
+            np.where(df["ZOS_UNIT_P"].fillna(False).astype(bool), "Patchy", "Absent"),
+        )
+        df["ShoreZoneEelgrass"] = pd.Categorical(df["ShoreZoneEelgrass"], ["Continuous", "Patchy", "Absent"], ordered=True)
+        summary = df.groupby("ShoreZoneEelgrass", observed=False).agg(
+            sites=("SiteName", "nunique"),
+            mean_encounter_rate=("TotalRateHr", "mean"),
+            median_encounter_rate=("TotalRateHr", "median"),
+            sd_encounter_rate=("TotalRateHr", "std"),
+            se_encounter_rate=("TotalRateHr", lambda x: x.std(ddof=1) / np.sqrt(x.count())),
+        ).reset_index()
+        df.to_csv(QC_DIR / "Fig4_panel_B_zos_site_rates.csv", index=False)
+        summary.to_csv(QC_DIR / "Fig4_panel_B_zos_summary.csv", index=False)
+    return df, summary, has_exp
 
 
-def make_figure(panel_a: pd.DataFrame, panel_b_summary: pd.DataFrame) -> plt.Figure:
+def make_figure(panel_a: pd.DataFrame, panel_b_df: pd.DataFrame, panel_b_summary: pd.DataFrame, has_exp: bool) -> plt.Figure:
     setup_style()
-    fig, (ax_a, ax_b) = plt.subplots(1, 2, figsize=(7.5, 4.4), constrained_layout=True)
+    fig, (ax_a, ax_b) = plt.subplots(
+        1, 2, figsize=(7.42, 4.30), constrained_layout=True, gridspec_kw={"width_ratios": [1.0, 1.32]}
+    )
+    fig.get_layout_engine().set(w_pad=0.14, wspace=0.08)
 
-    # Panel A: show highest prediction loss at the top.
+    # Panel A: permutation importance (R^2 loss)
     plot_a = panel_a.sort_values("PredictionLoss", ascending=True)
     ax_a.barh(
         plot_a["FeatureLabel"],
@@ -231,63 +250,60 @@ def make_figure(panel_a: pd.DataFrame, panel_b_summary: pd.DataFrame) -> plt.Fig
         zorder=3,
     )
     ax_a.axvline(0, color="#666666", linewidth=0.8, zorder=2)
-    ax_a.set_xlabel("Prediction loss")
-    ax_a.set_ylabel("Dropped ShoreZone feature")
+    ax_a.set_xlabel("Permutation importance ($R^2$ loss)", fontsize=8.5)
+    ax_a.set_ylabel("Permuted ShoreZone feature", fontsize=8.5)
     ax_a.tick_params(axis="both", which="major", bottom=True, left=True, length=3.5, width=0.8, color="#333333")
     ax_a.spines[["top", "right"]].set_visible(False)
     ax_a.text(-0.10, 1.02, "A", transform=ax_a.transAxes, fontsize=11, fontweight="bold", va="bottom")
 
-    # Panel B: ShoreZone protected-exposure split, continuous eelgrass dodge.
-    x_centers = np.arange(len(REFUGIA_ORDER)) * 1.15
-    bar_width = 0.42
-    offsets = {EELGRASS_ORDER[0]: -bar_width / 2, EELGRASS_ORDER[1]: bar_width / 2}
-    max_annotation_y = 0.0
-    for status in EELGRASS_ORDER:
-        subset = panel_b_summary[panel_b_summary["ContinuousEelgrassStatus"] == status]
-        xs = np.array([x_centers[REFUGIA_ORDER.index(ref)] for ref in subset["RefugiaStatus"].astype(str)]) + offsets[status]
-        ax_b.bar(
-            xs,
-            subset["mean_encounter_rate"],
-            width=bar_width,
-            color=STATUS_COLORS[status],
-            edgecolor="black",
-            linewidth=0.8,
-            label="Other ShoreZone feature" if status == "Other" else status,
-            zorder=3,
-        )
-        ax_b.errorbar(
-            xs,
-            subset["mean_encounter_rate"],
-            yerr=subset["se_encounter_rate"],
-            fmt="none",
-            ecolor="black",
-            elinewidth=0.8,
-            capsize=3,
-            capthick=0.8,
-            zorder=4,
-        )
-        for x, (_, row) in zip(xs, subset.iterrows()):
-            y = float(row["mean_encounter_rate"] + row["se_encounter_rate"])
-            max_annotation_y = max(max_annotation_y, y)
-            ax_b.annotate(
-                f"({int(row['sites'])})",
-                xy=(x, y),
-                xytext=(0, 3),
-                textcoords="offset points",
-                ha="center",
-                va="bottom",
-                fontsize=7,
-                color="#333333",
-                zorder=5,
-            )
+    # Panel B: individual site values + median/IQR
+    rng = np.random.default_rng(42)
+    if has_exp:
+        x_centers = np.arange(len(REFUGIA_ORDER)) * 1.25
+        offsets = {EELGRASS_ORDER[0]: -0.24, EELGRASS_ORDER[1]: 0.24}
+        for status in EELGRASS_ORDER:
+            for r_idx, ref in enumerate(REFUGIA_ORDER):
+                sub = panel_b_df[(panel_b_df["RefugiaStatus"] == ref) & (panel_b_df["ContinuousEelgrassStatus"] == status)]
+                if sub.empty:
+                    continue
+                xc = x_centers[r_idx] + offsets[status]
+                jit = rng.uniform(-0.11, 0.11, size=len(sub))
+                ax_b.scatter(xc + jit, sub["TotalRateHr"], s=24, color=STATUS_COLORS[status], alpha=0.65, edgecolor="black", linewidth=0.45,
+                             label=("Other ShoreZone" if status == "Other" else status) if r_idx == 0 else None, zorder=4)
+                med = float(sub["TotalRateHr"].median())
+                q25, q75 = np.quantile(sub["TotalRateHr"], [0.25, 0.75])
+                ax_b.errorbar(xc, med, yerr=[[med - q25], [q75 - med]], fmt="D", markersize=5.2, color=STATUS_COLORS[status],
+                              markeredgecolor="black", ecolor="black", elinewidth=1.2, capsize=3, zorder=6)
+                ax_b.annotate(f"n={len(sub)}", xy=(xc, float(sub["TotalRateHr"].max())), xytext=(0, 4),
+                              textcoords="offset points", ha="center", va="bottom", fontsize=7, color="#333333")
+        ax_b.set_xticks(x_centers, labels=["Protected /\nvery protected", "Other\nexposure"])
+        ax_b.legend(loc="upper right", frameon=False, fontsize=7.5)
+    else:
+        cats = ["Continuous", "Patchy", "Absent"]
+        cat_colors = {"Continuous": "#28C340", "Patchy": "#F2A900", "Absent": "#A12CB3"}
+        xs = np.arange(len(cats))
+        for i, cat in enumerate(cats):
+            sub = panel_b_df[panel_b_df["ShoreZoneEelgrass"] == cat]
+            jit = rng.uniform(-0.16, 0.16, size=len(sub))
+            ax_b.scatter(i + jit, sub["TotalRateHr"], s=24, color=cat_colors[cat], alpha=0.62, edgecolor="black", linewidth=0.45, zorder=4)
+            med = float(sub["TotalRateHr"].median())
+            q25, q75 = np.quantile(sub["TotalRateHr"], [0.25, 0.75])
+            ax_b.errorbar(i, med, yerr=[[med - q25], [q75 - med]], fmt="D", markersize=5.5, color=cat_colors[cat],
+                          markeredgecolor="black", ecolor="black", elinewidth=1.2, capsize=3, zorder=6)
+            ax_b.annotate(f"n={len(sub)}", xy=(i, float(sub["TotalRateHr"].max())), xytext=(0, 4),
+                          textcoords="offset points", ha="center", va="bottom", fontsize=7.2, color="#333333")
+        ax_b.set_xticks(xs, labels=["Continuous", "Patchy", "Absent"])
+        ax_b.set_xlim(-0.48, 2.48)
+        ax_b.set_xlabel("ShoreZone $\\it{Zostera}$ class", fontsize=8.8, labelpad=5)
 
-    ax_b.set_ylim(top=max_annotation_y * 1.18 if max_annotation_y > 0 else None)
-    ax_b.set_xticks(x_centers, labels=["Protected /\nvery protected", "Other\nexposure"])
-    ax_b.set_xlabel("")
-    ax_b.set_ylabel("Encounter rate ($\\it{Pycnopodia}$ hr$^{-1}$)")
+    ax_b.set_yscale("symlog", linthresh=1.0)
+    ax_b.set_ylim(-0.08, 60)
+    ax_b.set_yticks([0, 0.5, 1, 2, 5, 10, 20, 40])
+    ax_b.set_yticklabels(["0", "0.5", "1", "2", "5", "10", "20", "40"])
+    ax_b.set_ylabel("Site encounter rate ($\\it{Pycnopodia}$ hr$^{-1}$, symlog)")
+    ax_b.grid(axis="y", color="#E5E5E5", linewidth=0.5, zorder=0)
     ax_b.tick_params(axis="both", which="major", bottom=True, left=True, length=3.5, width=0.8, color="#333333")
     ax_b.spines[["top", "right"]].set_visible(False)
-    ax_b.legend(loc="upper right", frameon=False, fontsize=8, handlelength=1.0, handletextpad=0.4)
     ax_b.text(-0.10, 1.02, "B", transform=ax_b.transAxes, fontsize=11, fontweight="bold", va="bottom")
 
     return fig
@@ -299,8 +315,8 @@ def main():
     QC_DIR.mkdir(parents=True, exist_ok=True)
 
     panel_a = load_panel_a(top_n=15)
-    _, panel_b_summary = load_panel_b()
-    fig = make_figure(panel_a, panel_b_summary)
+    panel_b_df, panel_b_summary, has_exp = load_panel_b()
+    fig = make_figure(panel_a, panel_b_df, panel_b_summary, has_exp)
 
     png = SOURCE_DIR / "Fig4_shorezone.png"
     pdf = SOURCE_DIR / "Fig4_shorezone.pdf"

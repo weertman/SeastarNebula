@@ -1,0 +1,10 @@
+Outcome,Contrast,Rates,Fisher p (Holm),Profile LRT p,Haldane OR
+Settlement,Coralline algae vs MFSW control,31/44 (70.5%) vs 0/45 (0.0%),<0.001,<0.001,212.33
+Settlement,Coralline algae vs Healthy eelgrass leaves,31/44 (70.5%) vs 2/45 (4.4%),<0.001,<0.001,40.60
+Settlement,MFSW control vs Healthy eelgrass leaves,0/45 (0.0%) vs 2/45 (4.4%),0.494,0.093,0.19
+Attachment,Coralline algae vs MFSW control,7/44 (15.9%) vs 2/45 (4.4%),0.090,0.066,3.48
+Attachment,Coralline algae vs Healthy eelgrass leaves,7/44 (15.9%) vs 31/45 (68.9%),<0.001,<0.001,0.09
+Attachment,MFSW control vs Healthy eelgrass leaves,2/45 (4.4%) vs 31/45 (68.9%),<0.001,<0.001,0.03
+Attached + Settled,Coralline algae vs MFSW control,38/44 (86.4%) vs 2/45 (4.4%),<0.001,<0.001,103.06
+Attached + Settled,Coralline algae vs Healthy eelgrass leaves,38/44 (86.4%) vs 33/45 (73.3%),0.187,0.123,2.21
+Attached + Settled,MFSW control vs Healthy eelgrass leaves,2/45 (4.4%) vs 33/45 (73.3%),<0.001,<0.001,0.02

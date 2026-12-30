@@ -61,16 +61,16 @@ TREATMENT_ORDER = [
 
 SHORT_LABELS = {
     "MFSW control": "MFSW\ncontrol",
-    "Healthy eelgrass leaves": "Healthy\neelgrass",
-    "Necrotic eelgrass leaves": "Necrotic\neelgrass",
+    "Healthy eelgrass leaves": "Green\neelgrass",
+    "Necrotic eelgrass leaves": "Brown\neelgrass",
     "Simulated wrack": "Simulated\nwrack",
     "Eelgrass seedlings": "Eelgrass\nseedlings",
     "Coralline algae": "Coralline\nalgae",
     "Jar (neither)": "Jar\n(neither)",
     "Not settled": "Not\nsettled",
-    "leaves": "Eelgrass\nleaves",
-    "meristem": "Eelgrass\nmeristem",
-    "rhizome": "Eelgrass\nrhizome",
+    "leaves": "Green\nleaves",
+    "meristem": "Living\nmeristem",
+    "rhizome": "Living\nrhizome",
     "Eelgrass seedlings": "Eelgrass\nseedlings",
     "Calli": "Coralline\nalgae",
 }
@@ -189,11 +189,18 @@ def _annotate_n(ax, x: float, mean: float, se: float, n: int) -> None:
     return None
 
 
-def _bar(ax, df: pd.DataFrame, *, y_label: str, color_by_treatment: bool = True) -> None:
+def _bar(ax, df: pd.DataFrame, *, y_label: str, color_by_treatment: bool = True, raw_points: dict[str, list[float]] | None = None) -> None:
     df = df.copy()
     x = np.arange(len(df))
     colors = [SETTLEMENT_COLORS.get(t, "#999999") for t in df["treatment"]] if color_by_treatment else "#777777"
-    ax.bar(x, df["mean"], yerr=df["se"], color=colors, edgecolor="#333333", linewidth=0.6, capsize=3)
+    ax.bar(x, df["mean"], yerr=df["se"], color=colors, edgecolor="#333333", linewidth=0.6, capsize=3, alpha=0.82, zorder=2)
+    if raw_points:
+        rng = np.random.default_rng(42)
+        for xpos, row in zip(x, df.itertuples(index=False)):
+            pts = raw_points.get(row.treatment, [])
+            if pts:
+                jit = rng.uniform(-0.14, 0.14, size=len(pts))
+                ax.scatter(xpos + jit, pts, s=22, color="white", edgecolor="#111111", linewidth=0.9, zorder=5)
     for xpos, row in zip(x, df.itertuples(index=False)):
         _annotate_n(ax, xpos, row.mean, row.se, row.n)
     ax.set_xticks(x)
@@ -204,30 +211,62 @@ def _bar(ax, df: pd.DataFrame, *, y_label: str, color_by_treatment: bool = True)
 
 
 def _exp4_timecourse_bar(ax, df: pd.DataFrame) -> None:
+    """Stacked proportional bar chart of mutually exclusive Exp 4 choice outcomes (summing to 1.0)."""
     order = ["Necrotic eelgrass leaves", "Healthy eelgrass leaves", "Jar (neither)", "Not settled"]
-    x = np.arange(len(order))
-    width = 0.36
-    for offset, timepoint in [(-width / 2, "24 hrs"), (width / 2, "72 hrs")]:
-        sub = df[df["timepoint"] == timepoint].set_index("treatment").reindex(order).reset_index()
+    stack_colors = {
+        "Necrotic eelgrass leaves": "#8B5A2B",
+        "Healthy eelgrass leaves": "#28C340",
+        "Jar (neither)": "#999999",
+        "Not settled": "#E0E0E0",
+    }
+    timepoints = ["24 hrs", "72 hrs"]
+    x = np.arange(len(timepoints))
+    width = 0.50
+    bottom = np.zeros(len(timepoints))
+
+    for cat in order:
+        vals = []
+        for tp in timepoints:
+            sub = df[(df["timepoint"] == tp) & (df["treatment"] == cat)]
+            vals.append(float(sub["mean"].iloc[0]) if not sub.empty else 0.0)
+        vals_arr = np.array(vals)
+        display_label = (
+            cat.replace("Healthy eelgrass leaves", "Green eelgrass")
+            .replace("Necrotic eelgrass leaves", "Brown eelgrass")
+        )
         ax.bar(
-            x + offset,
-            sub["mean"],
+            x,
+            vals_arr,
             width,
-            yerr=sub["se"],
-            label=timepoint,
-            color=EXP4_TIME_COLORS[timepoint],
+            bottom=bottom,
+            label=display_label,
+            color=stack_colors[cat],
             edgecolor="#333333",
             linewidth=0.6,
-            capsize=3,
+            zorder=3,
         )
-        for xpos, row in zip(x + offset, sub.itertuples(index=False)):
-            _annotate_n(ax, xpos, row.mean, row.se, row.n)
+        for xi, (b, v) in enumerate(zip(bottom, vals_arr)):
+            if v >= 0.08:
+                txt_col = "white" if cat in {"Necrotic eelgrass leaves", "Jar (neither)"} else "#111111"
+                ax.text(xi, b + v / 2.0, f"{v*100:.0f}%", ha="center", va="center", fontsize=7.2, color=txt_col, fontweight="bold", zorder=4)
+        bottom += vals_arr
+
+    # Plot individual replicate jar proportions for Necrotic eelgrass cleanly along right edge of each bar
+    rng = np.random.default_rng(42)
+    for xi, table_name in enumerate(["Exp4_sett", "Exp4_sett_72hr"]):
+        raw4 = settle.load_rdata_export(table_name)
+        tots = raw4[list(EXP4_CATEGORY_COLUMNS.values())].sum(axis=1)
+        br_props = (raw4["sett_brown"] / tots).to_numpy(float)
+        jit = rng.uniform(-0.04, 0.04, size=len(br_props))
+        ax.scatter(xi + width / 2.0 + 0.08 + jit, br_props, s=18, color="#8B5A2B", edgecolor="#111111", linewidth=0.7, zorder=6)
+
     ax.set_xticks(x)
-    ax.set_xticklabels([SHORT_LABELS.get(t, t) for t in order], rotation=0, ha="center", fontsize=7.5)
+    ax.set_xticklabels(["24 hr\n(n=4 jars)", "72 hr\n(n=4 jars)"], fontsize=7.8)
+    ax.set_xlim(-0.50, 2.55)
     _set_fraction_axis(ax)
-    ax.set_ylabel("Proportion settled")
-    ax.set_xlabel("Settled on...")
-    ax.legend(frameon=False, loc="upper right")
+    ax.set_ylabel("Proportion of larvae (sum = 1.0)")
+    ax.set_xlabel("Choice assay timepoint")
+    ax.legend(frameon=False, loc="center right", fontsize=6.6, bbox_to_anchor=(1.03, 0.5))
     ax.spines[["top", "right"]].set_visible(False)
 
 
@@ -327,8 +366,8 @@ def _add_photo_strip(ax, image_paths: list[Path]) -> None:
     ax.set_axis_off()
     labels = ["i", "ii", "iii", "iv", "v", "vi"]
     xlabels = [
-        "Healthy leaf\nnecrotic patches",
-        "Necrotic\neelgrass",
+        "Green leaf\nbrown patches",
+        "Brown\neelgrass",
         "Simulated\nwrack",
         "Seedling",
         "Seedling\nstem",
@@ -395,16 +434,26 @@ def make_figure() -> tuple[plt.Figure, dict[str, pd.DataFrame]]:
         height_ratios=[0.68, 0.68, 0.50],
     )
 
-    # A: Exp1 attachment vs settlement.
+    # A: Exp1 attachment vs settlement with individual jar replicate points.
     exp1 = data["exp1"].copy()
+    exp1_raw = settle.load_rdata_export("Exp1_sett")
+    exp1_raw["treatment"] = exp1_raw["treat"].map(settle.normalize_treatment_label)
     order = ["Coralline algae", "Healthy eelgrass leaves", "MFSW control"]
     x = np.arange(len(order))
     width = 0.35
-    for offset, metric, color in [(-width / 2, "Attached", "#E69F00"), (width / 2, "Settled", "#0072B2")]:
+    rng = np.random.default_rng(42)
+    for offset, metric, color, s_col, f_col in [
+        (-width / 2, "Attached", "#E69F00", "success_attach", "fail_attach"),
+        (width / 2, "Settled", "#0072B2", "success_settle", "fail_settle"),
+    ]:
         sub = exp1[exp1["metric"] == metric].set_index("treatment").reindex(order).reset_index()
         axes["A"].bar(x + offset, sub["mean"], width, yerr=sub["se"], label=metric, color=color,
-                      edgecolor="#333333", linewidth=0.6, capsize=3)
+                      edgecolor="#333333", linewidth=0.6, capsize=3, alpha=0.82, zorder=2)
         for xpos, row in zip(x + offset, sub.itertuples(index=False)):
+            jar_sub = exp1_raw[exp1_raw["treatment"] == row.treatment]
+            pts = (jar_sub[s_col] / (jar_sub[s_col] + jar_sub[f_col])).to_numpy(float)
+            jit = rng.uniform(-0.08, 0.08, size=len(pts))
+            axes["A"].scatter(xpos + jit, pts, s=20, color="white", edgecolor="#111111", linewidth=0.9, zorder=5)
             _annotate_n(axes["A"], xpos, row.mean, row.se, row.n)
     axes["A"].set_xticks(x)
     axes["A"].set_xticklabels([SHORT_LABELS.get(t, t) for t in order], rotation=0, ha="center", fontsize=7.5)
@@ -414,16 +463,22 @@ def make_figure() -> tuple[plt.Figure, dict[str, pd.DataFrame]]:
     axes["A"].spines[["top", "right"]].set_visible(False)
     _panel_label(axes["A"], "A", "Experiment 1")
 
-    # B: Exp2 eelgrass part vs coralline settlement.
+    # B: Exp2 eelgrass part vs coralline settlement with individual jar points.
     exp2_order = ["Coralline algae", "leaves", "meristem", "rhizome"]
     exp2 = data["exp2"].set_index("treatment").reindex(exp2_order).reset_index()
-    _bar(axes["B"], exp2, y_label="Proportion settled")
+    exp2_raw = settle.load_rdata_export("Exp2_sett")
+    exp2_raw["treatment"] = exp2_raw["treat"].map(settle.normalize_treatment_label).replace({"Calli": "Coralline algae"})
+    exp2_pts = {t: (g["success"] / (g["success"] + g["fail"])).tolist() for t, g in exp2_raw.groupby("treatment")}
+    _bar(axes["B"], exp2, y_label="Proportion settled", raw_points=exp2_pts)
     _panel_label(axes["B"], "B", "Experiment 2")
 
-    # C: Exp5 no-KGB treatment comparison.
+    # C: Exp5 no-KGB treatment comparison with individual jar points.
     exp5_order = ["Coralline algae", "Eelgrass seedlings", "Simulated wrack", "Necrotic eelgrass leaves", "Healthy eelgrass leaves"]
     exp5 = data["exp5"].set_index("treatment").reindex(exp5_order).reset_index()
-    _bar(axes["C"], exp5, y_label="Proportion settled")
+    exp5_raw = settle.load_rdata_export("Exp5_sett_noKGB")
+    exp5_raw["treatment"] = exp5_raw["treat"].map(settle.normalize_treatment_label)
+    exp5_pts = {t: (g["success"] / (g["success"] + g["fail"])).tolist() for t, g in exp5_raw.groupby("treatment")}
+    _bar(axes["C"], exp5, y_label="Proportion settled", raw_points=exp5_pts)
     _panel_label(axes["C"], "C", "Experiment 3")
 
     # D: Exp4 settlement location at 24 h and 72 h.

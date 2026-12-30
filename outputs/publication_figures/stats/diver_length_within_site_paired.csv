@@ -1,0 +1,5 @@
+SiteName,Basin,eelgrass_n,eelgrass_median_cm,eelgrass_mean_cm,other_habitats_n,other_habitats_median_cm,other_habitats_mean_cm,median_diff_cm,mann_whitney_u,mann_whitney_p
+Beverly Beach,Whidbey,75,9.0,10.452,402,18.0,18.098955223880598,-9.0,5794.5,2.3200896022583926e-17
+Freeland Park,Whidbey,14,21.0,18.357142857142858,151,23.0,22.4635761589404,-2.0,821.5,0.168219993320032
+Holmes Harbor,Whidbey,1,10.0,10.0,96,15.5,16.739583333333332,-5.5,8.5,0.16280480995399593
+Sekiu,Strait of Juan de Fuca,3,12.0,19.0,47,20.0,19.404255319148938,-8.0,67.0,0.9023154438939184

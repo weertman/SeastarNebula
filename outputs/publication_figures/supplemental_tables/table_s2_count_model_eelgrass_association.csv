@@ -1,9 +1,22 @@
-Model,Family,Adjustment,IRR for eelgrass-at-site,95% CI,p,Rows,Sites
-NB: eelgrass only,Negative binomial,Survey effort only,8.78,3.59–21.46,<0.001,"3,978",133
-NB: + habitat,Negative binomial,Survey effort + habitat,5.15,2.45–10.84,<0.001,"3,978",133
-NB: + basin,Negative binomial,Survey effort + basin,6.06,1.67–21.95,0.006,"3,978",133
-NB: + basin + habitat,Negative binomial,Survey effort + basin + habitat,4.28,1.49–12.27,0.007,"3,978",133
-Poisson: eelgrass only,Poisson,Survey effort only,9.03,3.80–21.47,<0.001,"3,978",133
-Poisson: + habitat,Poisson,Survey effort + habitat,5.57,2.65–11.69,<0.001,"3,978",133
-Poisson: + basin,Poisson,Survey effort + basin,6.32,2.23–17.90,<0.001,"3,978",133
-Poisson: + basin + habitat,Poisson,Survey effort + basin + habitat,3.84,1.65–8.94,0.002,"3,978",133
+Model / Sensitivity Analysis,Focal term,IRR / OR,95% CI,p,Bins,Sites,AIC,Note
+NB2 GLMM: Basin + Habitat (no DepthBin),SiteHasEelgrass,2.88,1.31–6.31,0.008,"3,963",133,4373.6,Site+Dive RE
+NB2 GLMM: Primary (+ DepthBin),SiteHasEelgrass,2.91,1.33–6.38,0.008,"3,963",133,4339.2,Primary model; excl. Sponge Garden
+NB2 GLMM: + DepthBin + Year + Season,SiteHasEelgrass,2.99,1.37–6.55,0.006,"3,960",133,4313.4,2022-2025 surveys with valid dates
+NB2 GLMM: + DepthBin + log(Site effort),SiteHasEelgrass,3.13,1.40–6.99,0.005,"3,963",133,4340.7,Tests effort-dependent eelgrass recording
+NB2 GLMM: log(Site total hours) covariate,LogSiteTotalHours,0.90,0.67–1.22,0.503,"3,963",133,4340.7,Effort covariate in S04
+NB2 GLMM: Excl. Strait of Georgia,SiteHasEelgrass,2.75,1.24–6.06,0.012,"3,955",131,4325.7,Excludes 2-site / 1-hr basin
+NB2 GLMM: Shallow transects only,SiteHasEelgrass,7.38,1.28–42.56,0.025,"1,032",96,943.8,Basins with >=1 shallow detection
+NB2 GLMM: Shallow only (excl. Whidbey),SiteHasEelgrass,3.00,0.47–19.19,0.245,793,87,470.1,Shallow transects outside Whidbey
+NB2 GLMM: Excl. Top 1 site (Langley),SiteHasEelgrass,2.72,1.24–6.00,0.013,"3,751",132,3398.8,Removes 31.7% of total count
+NB2 GLMM: Excl. Top 3 sites,SiteHasEelgrass,2.06,1.00–4.25,0.051,"3,618",130,2604.0,Removes 66.1% of total count
+NB2 GLMM: Excl. Top 4 Whidbey sites,SiteHasEelgrass,1.56,0.87–2.81,0.139,"3,528",129,2229.8,Removes 72.8% of total count
+NB2 GLMM: Excl. Top 6 sites,SiteHasEelgrass,1.42,0.77–2.64,0.263,"3,445",127,1965.3,Removes 78.6% of total count
+NB2 GLMM: Excl. Whidbey Basin,SiteHasEelgrass,1.26,0.69–2.30,0.444,"3,094",121,2110.6,Tests general Salish Sea effect outside Whidbey
+NB2 GLMM: Whidbey Basin only,SiteHasEelgrass,34.02,3.98–290.51,0.001,869,12,2150.6,Within-Whidbey eelgrass contrast
+Survey-level habitat only: Eelgrass vs Nat. Reef,HabitatTypeEelgrass,0.80,0.45–1.42,0.456,"3,963",133,4344.0,Without SiteHasEelgrass
+Survey-level habitat only: Soft Bottom vs Nat. Reef,HabitatTypeSoft Bottom,1.01,0.68–1.51,0.953,"3,963",133,4344.0,Without SiteHasEelgrass
+Binomial GLMM: Survey detection OR (All sites),SiteHasEelgrass,2.95,1.14–7.63,0.026,"3,963",133,1825.3,Presence/absence sensitivity
+Binomial GLMM: Survey detection OR (Excl. Whidbey),SiteHasEelgrass,1.26,0.59–2.70,0.546,"3,094",121,1232.9,Presence/absence outside Whidbey
+ShoreZone Continuous vs Absent (All matched sites),SZ_EelgrassContinuous,37.73,10.65–133.71,<0.001,"3,712",104,4192.4,Integrated ShoreZone GLMM
+ShoreZone Patchy vs Absent (All matched sites),SZ_EelgrassPatchy,0.88,0.44–1.75,0.708,"3,712",104,4192.4,Integrated ShoreZone GLMM
+ShoreZone Continuous vs Absent (Excl. Whidbey),SZ_EelgrassContinuous,2.25,0.14–36.62,0.568,"2,850",94,1985.1,Integrated ShoreZone GLMM outside Whidbey

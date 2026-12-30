@@ -1,0 +1,8 @@
+"metric","value","detail"
+"all_measured_share_le_25cm",0.810133060388946,"1583/1954 (81.0%)"
+"eelgrass_survey_median_cm",10,"median=10.0 cm (IQR 7.0-15.8, n=142)"
+"eelgrass_survey_share_le_10cm",0.542253521126761,"77/142 (54.2%)"
+"eelgrass_survey_share_le_15cm",0.746478873239437,"106/142 (74.6%)"
+"eelgrass_survey_shallow_count_and_share",0.97887323943662,"139/142 (97.9%) in Shallow bin"
+"beverly_beach_eelgrass_vs_softbottom_median_cm",9,"Eelgrass=9.0 cm (n=75) vs Soft Bottom=18.0 cm (n=402)"
+"top4_whidbey_length_ratio_2025_vs_2024",0.994320499260103,"ratio=0.994 (95% CI 0.940-1.052, p=0.843, n=1366)"

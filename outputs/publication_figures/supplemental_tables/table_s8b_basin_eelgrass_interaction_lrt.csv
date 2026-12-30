@@ -1,0 +1,3 @@
+Interaction LRT,AIC (additive),AIC (interaction),Chi-sq,df,p
+Whidbey x SiteHasEelgrass (7 multi-site basins),4284.3,4267.1,19.26,1,<0.001
+Basin x SiteHasEelgrass (5 basins w/ detections in both groups),4147.1,4135.3,19.78,4,<0.001

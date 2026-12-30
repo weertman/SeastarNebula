@@ -213,10 +213,13 @@ def publication_table(df: pd.DataFrame) -> pd.DataFrame:
 def main() -> None:
     settle.ensure_settlement_dirs()
     SUPP_DIR.mkdir(parents=True, exist_ok=True)
-    df = parse_table_x()
+    if SOURCE.exists():
+        df = parse_table_x()
+        DATA_OUT.parent.mkdir(parents=True, exist_ok=True)
+        df.to_csv(DATA_OUT, index=False)
+    else:
+        df = settle.load_experimental_details(DATA_OUT)
     public_df = publication_table(df)
-    DATA_OUT.parent.mkdir(parents=True, exist_ok=True)
-    df.to_csv(DATA_OUT, index=False)
     public_df.to_csv(SUPP_CSV, index=False)
     write_markdown_table(public_df, SUPP_MD)
     write_docx_table(public_df, SUPP_DOCX)

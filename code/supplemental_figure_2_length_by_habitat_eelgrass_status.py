@@ -95,8 +95,11 @@ def write_qc(plot_data: pd.DataFrame):
 
 
 def make_figure(plot_data: pd.DataFrame) -> plt.Figure:
+    """Plot empirical cumulative distribution functions (ECDFs, bounded >= 0 cm)
+    so sparse habitats (e.g., Kelp n=2, Artificial Reef n=15) are shown honestly
+    without kernel-smoothing artifacts or negative-length bleed, directly visualizing KS D."""
     setup_style()
-    fig, axes = plt.subplots(1, 2, figsize=(7.5, 4.05), constrained_layout=True, sharex=True, sharey=True)
+    fig, axes = plt.subplots(1, 2, figsize=(7.5, 4.15), constrained_layout=True, sharex=True, sharey=True)
 
     present_habitats = [hab for hab in HABITAT_ORDER if (plot_data["HabitatType"].astype(str) == hab).any()]
     x_min = 0.0
@@ -106,47 +109,49 @@ def make_figure(plot_data: pd.DataFrame) -> plt.Figure:
         subset = plot_data[plot_data["EelgrassStatus"] == status]
         for habitat in present_habitats:
             habitat_data = subset[subset["HabitatType"].astype(str) == habitat]
-            if len(habitat_data) < 2:
+            if len(habitat_data) == 0:
                 continue
-            sns.kdeplot(
+            lw = 2.0 if len(habitat_data) >= 20 else 1.5
+            ls = "-" if len(habitat_data) >= 20 else "--"
+            sns.ecdfplot(
                 data=habitat_data,
                 x="Length_cm",
                 color=HABITAT_COLORS[habitat],
-                linewidth=2.0,
-                bw_adjust=0.6,
-                common_norm=False,
-                fill=False,
-                clip=(x_min, x_max),
+                linewidth=lw,
+                linestyle=ls,
                 ax=ax,
-                label=f"{habitat} ({len(habitat_data)})",
+                label=f"{habitat} (n={len(habitat_data)})",
             )
 
+        ax.axvline(25.0, color="#444444", linestyle=":", linewidth=1.3, zorder=3)
+        ax.text(26.2, 0.04, "25 cm\n(approx. maturity)", fontsize=6.5, color="#444444", va="bottom", ha="left")
+
         ax.set_title(status, fontsize=9, pad=4, color=SITE_STATUS_COLORS[status])
-        ax.set_xlabel("Length (cm)")
-        ax.set_ylabel("Density")
+        ax.set_xlabel("Body size — ray-to-ray diameter (cm)")
+        ax.set_ylabel("Empirical cumulative proportion (ECDF)")
         ax.set_xlim(x_min, x_max)
+        ax.set_ylim(0.0, 1.03)
+        ax.grid(axis="both", color="#EAEAEA", linewidth=0.5, zorder=0)
         ax.tick_params(axis="both", which="major", bottom=True, left=True, length=3.5, width=0.8, color="#333333")
         ax.text(0.02, 0.96, panel_label, transform=ax.transAxes, fontsize=11, fontweight="bold", va="top")
         ax.spines[["top", "right"]].set_visible(False)
 
-    # Enforce identical y-axis limits after both KDE panels are drawn.
-    y_max = max(ax.get_ylim()[1] for ax in axes)
-    for ax in axes:
-        ax.set_ylim(0, y_max)
-
     legend_counts = plot_data.groupby(["HabitatType", "EelgrassStatus"], observed=True).size()
+    legend_sites = plot_data.groupby(["HabitatType", "EelgrassStatus"], observed=True)["SiteName"].nunique()
 
     def legend_entry(habitat: str) -> HPacker:
         eelgrass_n = int(legend_counts.get((habitat, "Eelgrass at site"), 0))
         no_eelgrass_n = int(legend_counts.get((habitat, "No eelgrass at site"), 0))
+        eg_s = int(legend_sites.get((habitat, "Eelgrass at site"), 0))
+        no_s = int(legend_sites.get((habitat, "No eelgrass at site"), 0))
         line = DrawingArea(22, 8, 0, 0)
         line.add_artist(Line2D([1, 21], [4, 4], color=HABITAT_COLORS[habitat], linewidth=2.5))
         pieces = [
-            TextArea(f" {habitat} (", textprops={"size": 8, "color": "#333333"}),
-            TextArea(str(eelgrass_n), textprops={"size": 8, "color": SITE_STATUS_COLORS["Eelgrass at site"]}),
-            TextArea(", ", textprops={"size": 8, "color": "#333333"}),
-            TextArea(str(no_eelgrass_n), textprops={"size": 8, "color": SITE_STATUS_COLORS["No eelgrass at site"]}),
-            TextArea(")", textprops={"size": 8, "color": "#333333"}),
+            TextArea(f" {habitat} (", textprops={"size": 7.5, "color": "#333333"}),
+            TextArea(f"{eelgrass_n}/{eg_s}s", textprops={"size": 7.5, "color": SITE_STATUS_COLORS["Eelgrass at site"]}),
+            TextArea(", ", textprops={"size": 7.5, "color": "#333333"}),
+            TextArea(f"{no_eelgrass_n}/{no_s}s", textprops={"size": 7.5, "color": SITE_STATUS_COLORS["No eelgrass at site"]}),
+            TextArea(")", textprops={"size": 7.5, "color": "#333333"}),
         ]
         label = HPacker(children=pieces, align="center", pad=0, sep=0)
         return HPacker(children=[line, label], align="center", pad=0, sep=2)
@@ -176,7 +181,7 @@ def update_caption():
 
 Individual size distributions by survey-level habitat and site-level eelgrass status.
 
-Kernel density distributions of individual Sunflower star lengths by recorded survey-level habitat for (A) sites where eelgrass was recorded and (B) sites where eelgrass was not recorded. Both panels use the same x- and y-axis limits. Numbers in the legend indicate the number of individual length observations contributing to each habitat-specific density curve. Green numbers are for eelgrass at site curves, purple numbers are for no eelgrass at site curves.
+Bounded (≥ 0 cm) empirical cumulative distribution functions (ECDFs) of individual *Pycnopodia helianthoides* ray-to-ray diameters (cm) by recorded survey-level habitat for (A) sites where eelgrass was recorded and (B) sites where eelgrass was not recorded. Curves with *n* ≥ 20 individuals are drawn solid; sparse curves (*n* < 20) are drawn dashed. The vertical dotted line at 25 cm marks the approximate diameter at reproductive maturity (see Methods). Legends report individual star counts and site counts per curve (`individuals/sites`).
 """.strip()
     if caption_path.exists():
         existing = caption_path.read_text()

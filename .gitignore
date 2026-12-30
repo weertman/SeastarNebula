@@ -42,6 +42,7 @@ logs/
 .hermes/
 emails/
 tmp_from_jason/
+coauthor_review_brief/
 
 # -----------------------------------------------------------------------------
 # Local archives and opaque bundles
@@ -134,6 +135,7 @@ outputs/publication_figures/submission/*
 !outputs/publication_figures/submission/S3_Fig.tif
 !outputs/publication_figures/submission/S4_Fig.tif
 !outputs/publication_figures/submission/S5_Fig.tif
+!outputs/publication_figures/submission/S6_Fig.tif
 
 # Figure source PDFs/PNGs used for review/submission provenance
 outputs/publication_figures/sources/*
@@ -157,18 +159,28 @@ outputs/publication_figures/sources/*
 !outputs/publication_figures/sources/S4_Fig_continuous_eelgrass_encounter_map.png
 !outputs/publication_figures/sources/S5_Fig_effort_basin_map.pdf
 !outputs/publication_figures/sources/S5_Fig_effort_basin_map.png
+!outputs/publication_figures/sources/S6_Fig_glmm_sensitivity_whidbey_suite.png
 
-# Final statistical outputs required by supplemental tables/figure S1
+# Final statistical outputs required by figures, supplemental tables, and reproducibility
 outputs/publication_figures/stats/*
+!outputs/publication_figures/stats/glmm_*.csv
 !outputs/publication_figures/stats/diver_count_model_results.csv
-!outputs/publication_figures/stats/diver_stats_input_audit.csv
+!outputs/publication_figures/stats/diver_disease_notes_audit.csv
+!outputs/publication_figures/stats/diver_fig2_habitat_eelgrass_summary.csv
+!outputs/publication_figures/stats/diver_fig3_basin_eelgrass_summary.csv
+!outputs/publication_figures/stats/diver_length_basin_sensitivity_tests.csv
 !outputs/publication_figures/stats/diver_length_bootstrap.csv
-!outputs/publication_figures/stats/diver_length_site_eelgrass_distribution_shape_tests.csv
-!outputs/publication_figures/stats/diver_s2_habitat_distribution_shape_tests.csv
 !outputs/publication_figures/stats/diver_length_distribution_shape_manifest.json
+!outputs/publication_figures/stats/diver_length_distribution_shape_report.md
+!outputs/publication_figures/stats/diver_length_site_eelgrass_distribution_shape_tests.csv
+!outputs/publication_figures/stats/diver_length_within_site_paired.csv
+!outputs/publication_figures/stats/diver_missing_length_audit.csv
+!outputs/publication_figures/stats/diver_s2_habitat_distribution_shape_tests.csv
+!outputs/publication_figures/stats/diver_site_concentration_summary.csv
+!outputs/publication_figures/stats/diver_stats_input_audit.csv
 !outputs/publication_figures/stats/diver_stats_manifest.json
 !outputs/publication_figures/stats/diver_stats_report.md
-!outputs/publication_figures/stats/diver_length_distribution_shape_report.md
+!outputs/publication_figures/stats/diver_survey_duration_audit.csv
 !outputs/publication_figures/stats/settlement_*.csv
 !outputs/publication_figures/stats/settlement_*.json
 !outputs/publication_figures/stats/settlement_*.md
@@ -186,6 +198,13 @@ outputs/publication_figures/supplemental_tables/*
 !outputs/publication_figures/supplemental_tables/table_s7a_shorezone_fig4b_group_summary.csv
 !outputs/publication_figures/supplemental_tables/table_s7b_shorezone_fig4b_tests.csv
 !outputs/publication_figures/supplemental_tables/table_s7c_shorezone_eelgrass_agreement_tests.csv
+!outputs/publication_figures/supplemental_tables/table_s8a_glmm_family_dharma_diagnostics.csv
+!outputs/publication_figures/supplemental_tables/table_s8b_basin_eelgrass_interaction_lrt.csv
+!outputs/publication_figures/supplemental_tables/table_s8c_site_concentration_summary.csv
+!outputs/publication_figures/supplemental_tables/table_s9a_length_glmm_models.csv
+!outputs/publication_figures/supplemental_tables/table_s9b_within_site_paired_lengths.csv
+!outputs/publication_figures/supplemental_tables/table_s10a_settlement_exp1_exact_tests.csv
+!outputs/publication_figures/supplemental_tables/table_s10b_settlement_exp4_choice_multinomial.csv
 !outputs/publication_figures/supplemental_tables/supplemental_statistical_tables.md
 !outputs/publication_figures/supplemental_tables/supplemental_statistical_tables_doc_friendly.pdf
 !outputs/publication_figures/supplemental_tables/table_settlement_experimental_details.csv
@@ -197,6 +216,7 @@ outputs/publication_figures/supplemental_tables/*
 !outputs/publication_figures/supplemental_tables/table_figures/README.md
 
 # Internal/generated publication subdirectories
+outputs/publication_figures/Revised_Figures/
 outputs/publication_figures/qc/
 outputs/publication_figures/supplemental_tables/table_figures/qc/
 outputs/publication_figures/share/
@@ -239,4 +259,5 @@ docs/plans/
 *.synctex.gz
 /test.*
 /*.png
+/DSC09622.jpg
 /Pycno_ScenicBeach_*.jpg

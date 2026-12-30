@@ -1,0 +1,60 @@
+experiment,replicate,treatment,nominal_larvae,accounted_larvae,diff_from_nominal
+Exp 1,A,Coralline algae,15,15,0
+Exp 1,B,Coralline algae,15,15,0
+Exp 1,C,Coralline algae,15,14,-1
+Exp 1,A,MFSW control,15,15,0
+Exp 1,B,MFSW control,15,15,0
+Exp 1,C,MFSW control,15,15,0
+Exp 1,A,Healthy eelgrass leaves,15,15,0
+Exp 1,B,Healthy eelgrass leaves,15,15,0
+Exp 1,C,Healthy eelgrass leaves,15,15,0
+Exp 2,A,Coralline algae,15,15,0
+Exp 2,B,Coralline algae,15,15,0
+Exp 2,C,Coralline algae,15,15,0
+Exp 2,A,leaves,15,15,0
+Exp 2,B,leaves,15,15,0
+Exp 2,C,leaves,15,15,0
+Exp 2,A,meristem,15,15,0
+Exp 2,B,meristem,15,15,0
+Exp 2,C,meristem,15,15,0
+Exp 2,A,rhizome,15,15,0
+Exp 2,B,rhizome,15,15,0
+Exp 2,C,rhizome,15,15,0
+Exp 3 (all teams),AJ,Coralline algae,15,15,0
+Exp 3 (all teams),KGB,Coralline algae,15,15,0
+Exp 3 (all teams),ML,Coralline algae,15,15,0
+Exp 3 (all teams),NTCH,Coralline algae,15,15,0
+Exp 3 (all teams),PPG,Coralline algae,15,15,0
+Exp 3 (all teams),SE,Coralline algae,15,15,0
+Exp 3 (all teams),AJ,Eelgrass seedlings,15,12,-3
+Exp 3 (all teams),KGB,Eelgrass seedlings,15,11,-4
+Exp 3 (all teams),ML,Eelgrass seedlings,15,14,-1
+Exp 3 (all teams),NTCH,Eelgrass seedlings,15,15,0
+Exp 3 (all teams),PPG,Eelgrass seedlings,15,14,-1
+Exp 3 (all teams),SE,Eelgrass seedlings,15,11,-4
+Exp 3 (all teams),AJ,Healthy eelgrass leaves,15,16,1
+Exp 3 (all teams),KGB,Healthy eelgrass leaves,15,17,2
+Exp 3 (all teams),ML,Healthy eelgrass leaves,15,15,0
+Exp 3 (all teams),NTCH,Healthy eelgrass leaves,15,15,0
+Exp 3 (all teams),PPG,Healthy eelgrass leaves,15,15,0
+Exp 3 (all teams),SE,Healthy eelgrass leaves,15,15,0
+Exp 3 (all teams),AJ,Necrotic eelgrass leaves,15,15,0
+Exp 3 (all teams),KGB,Necrotic eelgrass leaves,15,15,0
+Exp 3 (all teams),ML,Necrotic eelgrass leaves,15,15,0
+Exp 3 (all teams),NTCH,Necrotic eelgrass leaves,15,15,0
+Exp 3 (all teams),PPG,Necrotic eelgrass leaves,15,15,0
+Exp 3 (all teams),SE,Necrotic eelgrass leaves,15,14,-1
+Exp 3 (all teams),AJ,Simulated wrack,15,15,0
+Exp 3 (all teams),KGB,Simulated wrack,15,15,0
+Exp 3 (all teams),ML,Simulated wrack,15,15,0
+Exp 3 (all teams),NTCH,Simulated wrack,15,15,0
+Exp 3 (all teams),PPG,Simulated wrack,15,14,-1
+Exp 3 (all teams),SE,Simulated wrack,15,12,-3
+Exp 4 (24 hr),A,Choice (50% healthy / 50% necrotic),9,9,0
+Exp 4 (24 hr),B,Choice (50% healthy / 50% necrotic),9,9,0
+Exp 4 (24 hr),C,Choice (50% healthy / 50% necrotic),9,9,0
+Exp 4 (24 hr),D,Choice (50% healthy / 50% necrotic),9,9,0
+Exp 4 (72 hr),A,Choice (50% healthy / 50% necrotic),9,9,0
+Exp 4 (72 hr),B,Choice (50% healthy / 50% necrotic),9,9,0
+Exp 4 (72 hr),C,Choice (50% healthy / 50% necrotic),9,8,-1
+Exp 4 (72 hr),D,Choice (50% healthy / 50% necrotic),9,9,0

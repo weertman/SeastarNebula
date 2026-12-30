@@ -26,7 +26,7 @@ for (nm in objects) {
       n_rows = nrow(obj),
       n_columns = ncol(obj),
       columns = paste(names(obj), collapse = ";"),
-      export_path = out_path,
+      export_path = out_name,
       stringsAsFactors = FALSE
     )
     idx <- idx + 1

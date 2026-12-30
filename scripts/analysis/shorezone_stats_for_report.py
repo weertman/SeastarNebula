@@ -13,7 +13,7 @@ from sklearn.ensemble import RandomForestRegressor
 from sklearn.model_selection import cross_val_predict, cross_val_score
 from sklearn.metrics import mean_absolute_error, mean_squared_error
 
-PROJECT = Path(__file__).resolve().parents[3]
+PROJECT = Path(__file__).resolve().parents[2]
 OUT = PROJECT / "outputs" / "publication_figures" / "qc" / "shorezone_report_stats"
 OUT.mkdir(parents=True, exist_ok=True)
 SHOREZONE = PROJECT / "outputs" / "15_shorezone_site_analysis"
@@ -91,6 +91,30 @@ def main() -> None:
     total_rows = len(count_rows)
     total_minutes = count_rows["Survey.Time"].sum()
 
+    # If untracked EXP_CLASS / full ShoreZone proportion CSVs are absent, refresh S3 agreement (with Cohen's kappa) cleanly.
+    fig4b_path = PUB_QC / "Fig4_panel_B_refugia_continuous_eelgrass_plot_data.csv"
+    if not fig4b_path.exists():
+        s3_counts = pd.read_csv(PUB_QC / "S3_shorezone_vs_diver_eelgrass_count_table.csv", index_col=0)
+        s3_binary = pd.read_csv(PUB_QC / "S3_shorezone_vs_diver_eelgrass_binary_summary.csv")
+        table_3x2 = s3_counts.values
+        chi2, chi_p, dof, _ = chi2_contingency(table_3x2)
+        absent = s3_counts.loc["Eelgrass: absent"].values
+        present = s3_counts.loc[["Eelgrass: continuous", "Eelgrass: patchy"]].sum(axis=0).values
+        binary_table = np.vstack([absent, present])
+        oddsratio, fisher_p = fisher_exact(binary_table)
+        n_binary = binary_table.sum()
+        phi = np.sqrt(chi2_contingency(binary_table)[0] / n_binary)
+        kappa_row = s3_binary[s3_binary["metric"] == "cohens_kappa"]
+        kappa_val = float(kappa_row["value"].iloc[0]) if not kappa_row.empty else np.nan
+        s3_tests = pd.DataFrame([
+            {"contrast": "shorezone_three_category_by_diver_binary", "test": "chi-square", "statistic": chi2, "df": dof, "p_value": chi_p, "effect": "Cramers_V", "effect_value": np.sqrt(chi2 / (table_3x2.sum() * (min(table_3x2.shape)-1)))},
+            {"contrast": "shorezone_any_eelgrass_by_diver_binary", "test": "Fisher exact", "statistic": oddsratio, "df": np.nan, "p_value": fisher_p, "effect": "phi", "effect_value": phi},
+            {"contrast": "shorezone_any_eelgrass_by_diver_binary_kappa", "test": "Cohen kappa", "statistic": kappa_val, "df": np.nan, "p_value": fisher_p, "effect": "Cohens_kappa", "effect_value": kappa_val},
+        ])
+        s3_tests.to_csv(OUT / "shorezone_s3_agreement_tests.csv", index=False)
+        print("Note: untracked shorezone_EXP_CLASS_proportions.csv absent; refreshed S3 agreement tests (with Cohen's kappa) and retained tracked S6/S7a/S7b tables.")
+        return
+
     site = pd.read_csv(SHOREZONE / "site_shorezone_pycno_summary.csv")
     features = load_habitat_features()
     df = site.merge(features, on="SiteName", how="left")
@@ -128,8 +152,31 @@ def main() -> None:
     top_features["FeatureLabelForText"] = top_features["Feature"].map(FEATURE_LABELS).fillna(top_features.get("FeatureLabel", top_features["Feature"]))
     top_features.to_csv(OUT / "shorezone_top_prediction_loss_features.csv", index=False)
 
-    # Figure 4B inferential contrasts from plotted site-level data.
-    fig4b = pd.read_csv(PUB_QC / "Fig4_panel_B_refugia_continuous_eelgrass_plot_data.csv")
+    # Figure 4B inferential contrasts from plotted site-level data (if EXP_CLASS was present).
+    fig4b_path = PUB_QC / "Fig4_panel_B_refugia_continuous_eelgrass_plot_data.csv"
+    if not fig4b_path.exists():
+        # Update S3 agreement tests (incl. Cohen's kappa) cleanly and exit without overwriting tracked S6/S7 tables.
+        s3_counts = pd.read_csv(PUB_QC / "S3_shorezone_vs_diver_eelgrass_count_table.csv", index_col=0)
+        s3_binary = pd.read_csv(PUB_QC / "S3_shorezone_vs_diver_eelgrass_binary_summary.csv")
+        table_3x2 = s3_counts.values
+        chi2, chi_p, dof, _ = chi2_contingency(table_3x2)
+        absent = s3_counts.loc["Eelgrass: absent"].values
+        present = s3_counts.loc[["Eelgrass: continuous", "Eelgrass: patchy"]].sum(axis=0).values
+        binary_table = np.vstack([absent, present])
+        oddsratio, fisher_p = fisher_exact(binary_table)
+        n_binary = binary_table.sum()
+        phi = np.sqrt(chi2_contingency(binary_table)[0] / n_binary)
+        kappa_row = s3_binary[s3_binary["metric"] == "cohens_kappa"]
+        kappa_val = float(kappa_row["value"].iloc[0]) if not kappa_row.empty else np.nan
+        s3_tests = pd.DataFrame([
+            {"contrast": "shorezone_three_category_by_diver_binary", "test": "chi-square", "statistic": chi2, "df": dof, "p_value": chi_p, "effect": "Cramers_V", "effect_value": np.sqrt(chi2 / (table_3x2.sum() * (min(table_3x2.shape)-1)))},
+            {"contrast": "shorezone_any_eelgrass_by_diver_binary", "test": "Fisher exact", "statistic": oddsratio, "df": np.nan, "p_value": fisher_p, "effect": "phi", "effect_value": phi},
+            {"contrast": "shorezone_any_eelgrass_by_diver_binary_kappa", "test": "Cohen kappa", "statistic": kappa_val, "df": np.nan, "p_value": fisher_p, "effect": "Cohens_kappa", "effect_value": kappa_val},
+        ])
+        s3_tests.to_csv(OUT / "shorezone_s3_agreement_tests.csv", index=False)
+        print("Note: untracked shorezone_EXP_CLASS_proportions.csv absent; refreshed S3 agreement tests (with Cohen's kappa) and retained tracked S6/S7a/S7b tables.")
+        return
+    fig4b = pd.read_csv(fig4b_path)
     fig4b_summary = fig4b.groupby(["RefugiaStatus", "ContinuousEelgrassStatus"], dropna=False).agg(
         sites=("SiteName", "count"),
         mean_encounter_rate=("MeanEncounterRate", "mean"),
@@ -182,16 +229,18 @@ def main() -> None:
     s3_binary = pd.read_csv(PUB_QC / "S3_shorezone_vs_diver_eelgrass_binary_summary.csv")
     table_3x2 = s3_counts.values
     chi2, chi_p, dof, expected = chi2_contingency(table_3x2)
-    # binary table: rows ShoreZone any absent/present, cols diver absent/present
     absent = s3_counts.loc["Eelgrass: absent"].values
     present = s3_counts.loc[["Eelgrass: continuous", "Eelgrass: patchy"]].sum(axis=0).values
     binary_table = np.vstack([absent, present])
     oddsratio, fisher_p = fisher_exact(binary_table)
     n_binary = binary_table.sum()
     phi = np.sqrt(chi2_contingency(binary_table)[0] / n_binary)
+    kappa_row = s3_binary[s3_binary["metric"] == "cohens_kappa"]
+    kappa_val = float(kappa_row["value"].iloc[0]) if not kappa_row.empty else np.nan
     s3_tests = pd.DataFrame([
         {"contrast": "shorezone_three_category_by_diver_binary", "test": "chi-square", "statistic": chi2, "df": dof, "p_value": chi_p, "effect": "Cramers_V", "effect_value": np.sqrt(chi2 / (table_3x2.sum() * (min(table_3x2.shape)-1)))},
         {"contrast": "shorezone_any_eelgrass_by_diver_binary", "test": "Fisher exact", "statistic": oddsratio, "df": np.nan, "p_value": fisher_p, "effect": "phi", "effect_value": phi},
+        {"contrast": "shorezone_any_eelgrass_by_diver_binary_kappa", "test": "Cohen kappa", "statistic": kappa_val, "df": np.nan, "p_value": fisher_p, "effect": "Cohens_kappa", "effect_value": kappa_val},
     ])
     s3_tests.to_csv(OUT / "shorezone_s3_agreement_tests.csv", index=False)
 

@@ -3,6 +3,15 @@
 Static image/PDF/TIFF renderings of the supplemental statistical tables.
 These are intended for manuscript/doc insertion when editable tables create awkward spacing.
 
+- `S_Table_10A_experiment_1_exact_pairwise_settlement_tests.pdf`
+- `S_Table_10A_experiment_1_exact_pairwise_settlement_tests.png`
+- `S_Table_10A_experiment_1_exact_pairwise_settlement_tests.tif`
+- `S_Table_10B_experiment_4_mutually_exclusive_choice_assay.pdf`
+- `S_Table_10B_experiment_4_mutually_exclusive_choice_assay.png`
+- `S_Table_10B_experiment_4_mutually_exclusive_choice_assay.tif`
+- `S_Table_11_settlement_experiment_details.pdf`
+- `S_Table_11_settlement_experiment_details.png`
+- `S_Table_11_settlement_experiment_details.tif`
 - `S_Table_1_survey_analysis_input_summary.pdf`
 - `S_Table_1_survey_analysis_input_summary.png`
 - `S_Table_1_survey_analysis_input_summary.tif`
@@ -33,6 +42,18 @@ These are intended for manuscript/doc insertion when editable tables create awkw
 - `S_Table_7C_shorezone_eelgrass_versus_survey_recorded_eelgrass_agreement_tests.pdf`
 - `S_Table_7C_shorezone_eelgrass_versus_survey_recorded_eelgrass_agreement_tests.png`
 - `S_Table_7C_shorezone_eelgrass_versus_survey_recorded_eelgrass_agreement_tests.tif`
-- `S_Table_8_settlement_experiment_details.pdf`
-- `S_Table_8_settlement_experiment_details.png`
-- `S_Table_8_settlement_experiment_details.tif`
+- `S_Table_8A_glmm_family_and_dharma_zero_inflation_diagnostics.pdf`
+- `S_Table_8A_glmm_family_and_dharma_zero_inflation_diagnostics.png`
+- `S_Table_8A_glmm_family_and_dharma_zero_inflation_diagnostics.tif`
+- `S_Table_8B_formal_basin_x_sitehaseelgrass_interaction_lrts.pdf`
+- `S_Table_8B_formal_basin_x_sitehaseelgrass_interaction_lrts.png`
+- `S_Table_8B_formal_basin_x_sitehaseelgrass_interaction_lrts.tif`
+- `S_Table_8C_individual_site_concentration_of_observed_p_helianthoides.pdf`
+- `S_Table_8C_individual_site_concentration_of_observed_p_helianthoides.png`
+- `S_Table_8C_individual_site_concentration_of_observed_p_helianthoides.tif`
+- `S_Table_9A_mixed_effects_body_size_glmms.pdf`
+- `S_Table_9A_mixed_effects_body_size_glmms.png`
+- `S_Table_9A_mixed_effects_body_size_glmms.tif`
+- `S_Table_9B_within_site_paired_body_size_comparisons.pdf`
+- `S_Table_9B_within_site_paired_body_size_comparisons.png`
+- `S_Table_9B_within_site_paired_body_size_comparisons.tif`

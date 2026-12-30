@@ -20,7 +20,7 @@
     "df_resid": 18.0,
     "deviance": 71.07327624118449,
     "null_deviance": 183.76208399210557,
-    "aic": 166.7422193641812,
+    "aic": 166.74221936418124,
     "reference": "source R transcript teamKGB p = 0.00114"
   },
   {
@@ -32,7 +32,7 @@
     "df_resid": 14.0,
     "deviance": 54.158442902807586,
     "null_deviance": 155.181566620783,
-    "aic": 136.2150809261234,
+    "aic": 136.21508092612342,
     "reference": "source R transcript no-KGB treatment model"
   },
   {
@@ -42,9 +42,9 @@
     "n_obs": 9,
     "df_model": 2.0,
     "df_resid": 6.0,
-    "deviance": 4.7519605368130104,
+    "deviance": 4.751960536813007,
     "null_deviance": 84.57256023952095,
-    "aic": 22.198639415263912,
+    "aic": 22.198639415263905,
     "reference": "source R transcript Exp1 settlement model"
   },
   {
@@ -54,9 +54,9 @@
     "n_obs": 9,
     "df_model": 2.0,
     "df_resid": 6.0,
-    "deviance": 9.22836185060547,
+    "deviance": 9.22836185060546,
     "null_deviance": 61.878995099749,
-    "aic": 34.14091882926426,
+    "aic": 34.14091882926425,
     "reference": "source R transcript Exp1 attachment model"
   },
   {
@@ -66,9 +66,9 @@
     "n_obs": 9,
     "df_model": 2.0,
     "df_resid": 6.0,
-    "deviance": 10.309748172523914,
+    "deviance": 10.309748172523904,
     "null_deviance": 91.38990787262239,
-    "aic": 34.38513617389677,
+    "aic": 34.385136173896754,
     "reference": "source R transcript Exp1 attached+settled model"
   },
   {
@@ -78,7 +78,7 @@
     "n_obs": 12,
     "df_model": 3.0,
     "df_resid": 8.0,
-    "deviance": 14.289699344544342,
+    "deviance": 14.28969934454432,
     "null_deviance": 105.14568962911602,
     "aic": 44.60296106623956,
     "reference": "source R transcript Exp2 treatment model"
@@ -90,9 +90,9 @@
     "n_obs": 9,
     "df_model": 2.0,
     "df_resid": 6.0,
-    "deviance": 2.572304273040619,
+    "deviance": 2.5723042730406185,
     "null_deviance": 9.577205361115244,
-    "aic": 31.24303483017939,
+    "aic": 31.243034830179397,
     "reference": "source R transcript Exp3 cue model"
   }
 ]

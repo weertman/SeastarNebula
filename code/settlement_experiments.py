@@ -21,8 +21,9 @@ from typing import Iterable
 
 import pandas as pd
 import patsy
-from scipy.stats import norm, studentized_range
+from scipy.stats import binomtest, chi2, fisher_exact, norm, studentized_range
 import statsmodels.api as sm
+from statsmodels.stats.multitest import multipletests
 
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
 SOURCE_HANDOFF_DIR = PROJECT_ROOT / "tmp_from_jason"
@@ -394,16 +395,146 @@ def _model_rows(model_name: str, result, *, source_table: str, response: str) ->
     return rows
 
 
-def write_settlement_stats_outputs() -> list[Path]:
-    """Write recreated settlement-model outputs for Figure 5 annotations.
+def _write_revision_settlement_outputs() -> list[Path]:
+    """Generate exact, multinomial, and trimmed-team settlement statistics and larval audit."""
+    import numpy as np
 
-    This first verified pass recreates the GLMs that can be run directly from the
-    exported RData data frames. Pairwise emmeans/Tukey recreation is intentionally
-    not claimed here; those contrasts need a separate verification pass before
-    figure annotation.
-    """
+    written: list[Path] = []
+
+    # 1. Exp 1 exact Fisher + profile-LRT tests (fixes all-zero MFSW Wald separation)
+    e1 = load_rdata_export("Exp1_sett")
+    e1_rows = []
+    for outcome, s_col, f_col in [
+        ("Settlement", "success_settle", "fail_settle"),
+        ("Attachment", "success_attach", "fail_attach"),
+        ("Attached + Settled", "success_att_sett", "fail_att_sett"),
+    ]:
+        agg = e1.groupby("treat", as_index=False)[[s_col, f_col]].sum()
+        treats = list(agg["treat"])
+        sub_rows = []
+        for i in range(len(treats)):
+            for j in range(i + 1, len(treats)):
+                t1, t2 = treats[i], treats[j]
+                r1 = agg[agg["treat"] == t1].iloc[0]
+                r2 = agg[agg["treat"] == t2].iloc[0]
+                a, b = int(r1[s_col]), int(r1[f_col])
+                c, d = int(r2[s_col]), int(r2[f_col])
+                _, fp = fisher_exact([[a, b], [c, d]])
+                haldane_or = ((a + 0.5) * (d + 0.5)) / ((b + 0.5) * (c + 0.5))
+                pair_df = e1[e1["treat"].isin([t1, t2])].copy()
+                m1 = fit_binomial_glm(pair_df, successes=s_col, failures=f_col, formula_terms="C(treat)")
+                m0 = fit_binomial_glm(pair_df, successes=s_col, failures=f_col, formula_terms="1")
+                lrt_stat = max(0.0, float(m0.deviance - m1.deviance))
+                lrt_p = float(chi2.sf(lrt_stat, df=1))
+                sub_rows.append({
+                    "outcome": outcome,
+                    "group_1": normalize_treatment_label(t1),
+                    "group_2": normalize_treatment_label(t2),
+                    "rate_1": f"{a}/{a+b} ({100*a/(a+b):.1f}%)",
+                    "rate_2": f"{c}/{c+d} ({100*c/(c+d):.1f}%)",
+                    "fisher_p": float(fp),
+                    "lrt_chisq": lrt_stat,
+                    "lrt_p": lrt_p,
+                    "haldane_or": float(haldane_or),
+                })
+        p_holm = multipletests([r["fisher_p"] for r in sub_rows], method="holm")[1]
+        for r, ph in zip(sub_rows, p_holm):
+            r["fisher_p_holm"] = float(ph)
+        e1_rows.extend(sub_rows)
+    p_e1 = STATS_DIR / "settlement_exp1_exact_tests.csv"
+    pd.DataFrame(e1_rows).to_csv(p_e1, index=False)
+    written.append(p_e1)
+
+    # 2. Exp 3 (= Exp5_sett_noKGB & Exp5_sett) trimmed-team clean binomial GLM + exact ratios
+    e3_rows = []
+    for label, table_name in [("exp3_noKGB_trimmed_team", "Exp5_sett_noKGB"), ("exp3_all_teams_trimmed_team", "Exp5_sett")]:
+        df5 = load_rdata_export(table_name).copy()
+        df5["team"] = df5["team"].astype(str).str.strip()
+        df5["treat"] = df5["treat"].astype(str).str.strip()
+        res = fit_binomial_glm(df5, successes="success", failures="fail", formula_terms="C(treat) + C(team)")
+        pairs = pairwise_link_contrasts(res, df5, factor="treat", formula_terms="C(treat) + C(team)", average_over=["team"], model_name=label)
+        pairs["level_left_label"] = pairs["level_left"].map(normalize_treatment_label)
+        pairs["level_right_label"] = pairs["level_right"].map(normalize_treatment_label)
+        e3_rows.append(pairs)
+    p_e3 = STATS_DIR / "settlement_exp3_trimmed_team_contrasts.csv"
+    pd.concat(e3_rows, ignore_index=True).to_csv(p_e3, index=False)
+    written.append(p_e3)
+
+    # 3. Exp 4 Choice Assay: exact binomial (brown vs green among leaf settlers) & 3-substrate multinomial test
+    e4_rows = []
+    rng = np.random.default_rng(42)
+    for timepoint, table_name in [("24 hr", "Exp4_sett"), ("72 hr", "Exp4_sett_72hr")]:
+        df4 = load_rdata_export(table_name)
+        br = int(df4["sett_brown"].sum())
+        gr = int(df4["sett_green"].sum())
+        ne = int(df4["set_neither"].sum())
+        ns = int(df4["not_sett"].sum())
+        tot = br + gr + ne + ns
+        bt = binomtest(br, br + gr, p=0.5, alternative="two-sided")
+        ci = bt.proportion_ci(confidence_level=0.95)
+        # Monte Carlo multinomial goodness-of-fit across 3 settlement substrates (brown, green, neither)
+        obs3 = np.array([br, gr, ne], dtype=float)
+        n3 = int(obs3.sum())
+        exp3 = np.full(3, n3 / 3.0)
+        chi_obs = float(np.sum((obs3 - exp3) ** 2 / exp3))
+        sims = rng.multinomial(n3, [1 / 3, 1 / 3, 1 / 3], size=10000)
+        chi_sim = np.sum((sims - exp3) ** 2 / exp3, axis=1)
+        p_mult = float((1 + np.sum(chi_sim >= chi_obs - 1e-12)) / (len(chi_sim) + 1))
+        e4_rows.append({
+            "timepoint": timepoint,
+            "n_jars": len(df4),
+            "total_larvae_accounted": tot,
+            "sett_brown": br,
+            "sett_green": gr,
+            "set_neither": ne,
+            "not_sett": ns,
+            "pct_brown_of_total": 100.0 * br / tot,
+            "pct_green_of_total": 100.0 * gr / tot,
+            "pct_neither_of_total": 100.0 * ne / tot,
+            "pct_not_sett_of_total": 100.0 * ns / tot,
+            "leaf_settlers_prop_brown": float(bt.statistic),
+            "leaf_settlers_ci_low": float(ci.low),
+            "leaf_settlers_ci_high": float(ci.high),
+            "leaf_settlers_exact_binom_p": float(bt.pvalue),
+            "three_substrate_chisq": chi_obs,
+            "three_substrate_multinomial_mc_p": p_mult,
+        })
+    p_e4 = STATS_DIR / "settlement_exp4_choice_multinomial.csv"
+    pd.DataFrame(e4_rows).to_csv(p_e4, index=False)
+    written.append(p_e4)
+
+    # 4. Jar-level larval accounting audit across all 4 manuscript experiments (Minor M&R #18)
+    audit_rows = []
+    for _, r in e1.iterrows():
+        tot = int(r["success_settle"] + r["fail_settle"])
+        audit_rows.append({"experiment": "Exp 1", "replicate": r["rep"], "treatment": normalize_treatment_label(r["treat"]), "nominal_larvae": 15, "accounted_larvae": tot, "diff_from_nominal": tot - 15})
+    e2 = load_rdata_export("Exp2_sett")
+    for _, r in e2.iterrows():
+        tot = int(r["success"] + r["fail"])
+        audit_rows.append({"experiment": "Exp 2", "replicate": r["rep"], "treatment": normalize_treatment_label(r["treat"]), "nominal_larvae": 15, "accounted_larvae": tot, "diff_from_nominal": tot - 15})
+    e5_all = load_rdata_export("Exp5_sett")
+    for _, r in e5_all.iterrows():
+        tot = int(r["success"] + r["fail"])
+        audit_rows.append({"experiment": "Exp 3 (all teams)", "replicate": str(r["team"]).strip(), "treatment": normalize_treatment_label(r["treat"]), "nominal_larvae": 15, "accounted_larvae": tot, "diff_from_nominal": tot - 15})
+    for tp, tn in [("Exp 4 (24 hr)", "Exp4_sett"), ("Exp 4 (72 hr)", "Exp4_sett_72hr")]:
+        df4 = load_rdata_export(tn)
+        for _, r in df4.iterrows():
+            tot = int(r["sett_green"] + r["sett_brown"] + r["set_neither"] + r["not_sett"])
+            audit_rows.append({"experiment": tp, "replicate": r["rep"], "treatment": "Choice (50% healthy / 50% necrotic)", "nominal_larvae": 9, "accounted_larvae": tot, "diff_from_nominal": tot - 9})
+    p_aud = STATS_DIR / "settlement_larvae_accounting_audit.csv"
+    pd.DataFrame(audit_rows).to_csv(p_aud, index=False)
+    written.append(p_aud)
+
+    return written
+
+
+def write_settlement_stats_outputs() -> list[Path]:
+    """Write recreated and revised settlement-model outputs for Figure 5 annotations."""
     ensure_settlement_dirs()
-    written = export_rdata_tables()
+    if RDATA_SOURCE.exists():
+        written = export_rdata_tables()
+    else:
+        written = [RDATA_EXPORT_DIR / "inventory.csv"]
 
     inventory_path = RDATA_EXPORT_DIR / "inventory.csv"
     stats_inventory_path = STATS_DIR / "settlement_rdata_inventory.csv"
@@ -580,6 +711,7 @@ def write_settlement_stats_outputs() -> list[Path]:
     report_path.write_text("\n".join(report_lines) + "\n", encoding="utf-8")
 
     written.extend([stats_inventory_path, coefficients_path, contrasts_path, fits_path, report_path])
+    written.extend(_write_revision_settlement_outputs())
     return written
 
 

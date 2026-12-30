@@ -1,0 +1,2 @@
+n_surveys,n_sites,n_site_date_dives,median_rows_per_dive,max_rows_per_dive,min_minutes,p05_minutes,p10_minutes,median_minutes,p90_minutes,max_minutes,n_le_2min,n_le_5min
+3978,133,777,4.0,24,1.0,3.0,4.0,10.0,26.0,118.0,72,903

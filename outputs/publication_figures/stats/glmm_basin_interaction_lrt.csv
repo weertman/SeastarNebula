@@ -1,0 +1,3 @@
+"test","aic_additive","aic_interaction","chisq","df","p_value"
+"Whidbey x SiteHasEelgrass (7 multi-site basins)",4284.32998644528,4267.07446332931,19.2555231159631,1,1.14339122218964e-05
+"Basin x SiteHasEelgrass (5 basins w/ detections in both groups)",4147.06533602554,4135.28613096218,19.7792050633598,4,0.000552092974464456

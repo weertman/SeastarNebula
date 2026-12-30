@@ -12,6 +12,20 @@ import figure_5_settlement_experiments as fig5
 
 
 class SettlementExperimentTests(unittest.TestCase):
+    def test_tracked_rdata_exports_inventory_and_csvs_exist(self):
+        inventory_path = se.RDATA_EXPORT_DIR / "inventory.csv"
+        self.assertTrue(inventory_path.exists())
+        inventory = pd.read_csv(inventory_path)
+        self.assertTrue({"object_name", "export_path", "n_rows", "n_columns", "columns"}.issubset(inventory.columns))
+        self.assertFalse(inventory.empty)
+        for rel_path in inventory["export_path"]:
+            csv_path = se.RDATA_EXPORT_DIR / Path(str(rel_path)).name
+            self.assertTrue(csv_path.exists(), f"missing tracked RData export CSV: {csv_path}")
+
+    @unittest.skipUnless(
+        se.RDATA_SOURCE.exists(),
+        "Excluded raw RData workspace is not present in public repository clones.",
+    )
     def test_export_rdata_tables_writes_inventory_and_csv_exports(self):
         written = se.export_rdata_tables()
 

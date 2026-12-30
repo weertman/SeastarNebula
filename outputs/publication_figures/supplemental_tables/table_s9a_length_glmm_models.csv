@@ -1,0 +1,7 @@
+Length GLMM,Term,Length ratio,95% CI,p,Individuals,Sites
+Length_Habitat_refEelgrass_Basin_SiteRE,HabitatTypeEGArtificial Reef,1.86,1.65–2.10,<0.001,"1,954",48
+Length_Habitat_refEelgrass_Basin_SiteRE,HabitatTypeEGKelp Forest,1.00,0.77–1.30,0.997,"1,954",48
+Length_Habitat_refEelgrass_Basin_SiteRE,HabitatTypeEGNatural Reef,2.07,1.77–2.43,<0.001,"1,954",48
+Length_Habitat_refEelgrass_Basin_SiteRE,HabitatTypeEGSoft Bottom,1.70,1.54–1.88,<0.001,"1,954",48
+Length_SoftBottom_SiteEG_Basin_SiteRE,SiteHasEelgrass,0.82,0.47–1.45,0.503,"1,111",21
+Length_SoftBottom_ExclWhidbey_SiteRE,SiteHasEelgrass,0.82,0.43–1.58,0.556,148,16

@@ -14,22 +14,22 @@ The analysis used 1,954 positive length measurements from 48 sites. Eelgrass-at-
 
 ## Site-level eelgrass distribution-shape contrasts
 
-- Soft Bottom only: KS D = 0.623, site-permutation p = 0.0012, FDR q = 0.0060; energy distance = 4.009, site-permutation p = 0.0011, FDR q = 0.0055 (1052 vs 59 individuals; 11 vs 10 sites).
-- Natural Reef only: KS D = 0.316, site-permutation p = 0.3698, FDR q = 0.6163; energy distance = 1.953, site-permutation p = 0.3439, FDR q = 0.5731 (98 vs 180 individuals; 9 vs 23 sites).
+- Soft Bottom only: KS D = 0.623, site-permutation p = 0.0013, FDR q = 0.0065; energy distance = 4.009, site-permutation p = 0.0013, FDR q = 0.0065 (1052 vs 59 individuals; 11 vs 10 sites).
+- Natural Reef only: KS D = 0.316, site-permutation p = 0.3685, FDR q = 0.6141; energy distance = 1.953, site-permutation p = 0.3431, FDR q = 0.5718 (98 vs 180 individuals; 9 vs 23 sites).
 - Overall positive length distribution: KS D = 0.259, site-permutation p = 0.1099, FDR q = 0.2747; energy distance = 1.600, site-permutation p = 0.0506, FDR q = 0.1265 (1698 vs 256 individuals; 17 vs 31 sites).
 - Kelp Forest only: KS D = 0.409, site-permutation p = 1.0000, FDR q = 1.0000; energy distance = 1.828, site-permutation p = 1.0000, FDR q = 1.0000 (22 vs 2 individuals; 2 vs 1 sites; sparse-cell caveat).
-- Artificial Reef only: KS D = 0.353, site-permutation p = 0.6589, FDR q = 0.8237; energy distance = 1.566, site-permutation p = 0.6427, FDR q = 0.8034 (384 vs 15 individuals; 5 vs 5 sites; sparse-cell caveat).
+- Artificial Reef only: KS D = 0.353, site-permutation p = 0.6550, FDR q = 0.8188; energy distance = 1.566, site-permutation p = 0.6371, FDR q = 0.7964 (384 vs 15 individuals; 5 vs 5 sites; sparse-cell caveat).
 
 ## S2 within-panel habitat distribution-shape contrasts
 
 Non-sparse habitat-pair contrasts:
-- Eelgrass at site: Eelgrass vs Artificial Reef: KS D = 0.513 (site-bootstrap 95% CI 0.223–0.809); energy distance = 2.475 (95% CI 0.854–4.775); individual-KS sensitivity q = 0.0000.
-- Eelgrass at site: Soft Bottom vs Eelgrass: KS D = 0.459 (site-bootstrap 95% CI 0.196–0.589); energy distance = 2.038 (95% CI 0.795–2.720); individual-KS sensitivity q = 0.0000.
-- Eelgrass at site: Eelgrass vs Natural Reef: KS D = 0.441 (site-bootstrap 95% CI 0.206–0.905); energy distance = 3.112 (95% CI 1.037–6.214); individual-KS sensitivity q = 0.0000.
-- Eelgrass at site: Soft Bottom vs Natural Reef: KS D = 0.406 (site-bootstrap 95% CI 0.236–0.863); energy distance = 2.192 (95% CI 1.256–5.117); individual-KS sensitivity q = 0.0000.
-- Eelgrass at site: Artificial Reef vs Natural Reef: KS D = 0.371 (site-bootstrap 95% CI 0.230–0.813); energy distance = 1.970 (95% CI 1.204–4.691); individual-KS sensitivity q = 0.0000.
-- Eelgrass at site: Soft Bottom vs Artificial Reef: KS D = 0.123 (site-bootstrap 95% CI 0.053–0.673); energy distance = 0.549 (95% CI 0.169–3.442); individual-KS sensitivity q = 0.0008.
-- No eelgrass at site: Soft Bottom vs Natural Reef: KS D = 0.502 (site-bootstrap 95% CI 0.176–0.724); energy distance = 3.820 (95% CI 0.888–5.371); individual-KS sensitivity q = 0.0000.
+- Eelgrass at site: Eelgrass vs Artificial Reef: KS D = 0.513 (site-bootstrap 95% CI 0.230–0.810); energy distance = 2.475 (95% CI 0.856–4.787); individual-KS sensitivity q = 0.0000.
+- Eelgrass at site: Soft Bottom vs Eelgrass: KS D = 0.459 (site-bootstrap 95% CI 0.197–0.591); energy distance = 2.038 (95% CI 0.781–2.732); individual-KS sensitivity q = 0.0000.
+- Eelgrass at site: Eelgrass vs Natural Reef: KS D = 0.441 (site-bootstrap 95% CI 0.211–0.903); energy distance = 3.112 (95% CI 1.057–6.220); individual-KS sensitivity q = 0.0000.
+- Eelgrass at site: Soft Bottom vs Natural Reef: KS D = 0.406 (site-bootstrap 95% CI 0.237–0.863); energy distance = 2.192 (95% CI 1.257–5.120); individual-KS sensitivity q = 0.0000.
+- Eelgrass at site: Artificial Reef vs Natural Reef: KS D = 0.371 (site-bootstrap 95% CI 0.228–0.812); energy distance = 1.970 (95% CI 1.185–4.747); individual-KS sensitivity q = 0.0000.
+- Eelgrass at site: Soft Bottom vs Artificial Reef: KS D = 0.123 (site-bootstrap 95% CI 0.052–0.673); energy distance = 0.549 (95% CI 0.165–3.431); individual-KS sensitivity q = 0.0008.
+- No eelgrass at site: Soft Bottom vs Natural Reef: KS D = 0.502 (site-bootstrap 95% CI 0.173–0.723); energy distance = 3.820 (95% CI 0.873–5.402); individual-KS sensitivity q = 0.0000.
 
 Sparse but visually useful habitat-pair contrasts:
 - Eelgrass at site: Kelp Forest vs Natural Reef: KS D = 0.424; energy distance = 2.344; n = 22 vs 98 individuals and 2 vs 9 sites. Interpret cautiously because at least one curve is sparse.

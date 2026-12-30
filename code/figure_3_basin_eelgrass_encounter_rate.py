@@ -134,70 +134,120 @@ def write_qc(plot_data: pd.DataFrame, summary: pd.DataFrame):
     )
 
 
-def make_figure(summary: pd.DataFrame) -> plt.Figure:
+def make_figure(summary: pd.DataFrame, plot_data: pd.DataFrame) -> plt.Figure:
     setup_style()
-    fig, ax = plt.subplots(figsize=(7.5, 4.6), constrained_layout=True)
+    fig, ax = plt.subplots(figsize=(7.5, 4.9), constrained_layout=True)
 
-    basin_order = basin_order_by_eelgrass_rate(summary)
-    basin_labels = [BASIN_LABEL_MAP[basin] for basin in basin_order]
-    x_centers = np.arange(len(basin_order)) * 1.35
-    bar_width = 0.48
-    offsets = {EELGRASS_ORDER[0]: -bar_width / 2, EELGRASS_ORDER[1]: bar_width / 2}
+    glmm_file = OUTPUT_DIR / "stats" / "glmm_marginal_predictions_basin_eelgrass.csv"
+    glmm_pred = pd.read_csv(glmm_file) if glmm_file.exists() else pd.DataFrame()
 
-    max_annotation_y = 0.0
+    # Site-level total-effort rates
+    site_df = plot_data.groupby(["Basin", "EelgrassStatus", "SiteName"], as_index=False).agg(
+        total_pycno=("Pycnopodia_count", "sum"),
+        total_hours=("Survey.Time", lambda x: x.sum() / 60.0),
+    )
+    site_df = site_df[site_df["total_hours"] > 0].copy()
+    site_df["SiteRateHr"] = site_df["total_pycno"] / site_df["total_hours"]
+
+    # Rank basins left-to-right by GLMM Eelgrass-at-site marginal predicted rate (matching Fig 2A)
+    if not glmm_pred.empty:
+        eg_pred = glmm_pred[glmm_pred["EelgrassStatus"] == "Eelgrass at site"]
+        rate_map = dict(zip(eg_pred["Basin"], eg_pred["predicted_rate_hr"]))
+    else:
+        basin_tot_eg = (
+            site_df[site_df["EelgrassStatus"] == "Eelgrass at site"]
+            .groupby("Basin", as_index=False)
+            .agg(c=("total_pycno", "sum"), h=("total_hours", "sum"))
+        )
+        basin_tot_eg["rate"] = basin_tot_eg["c"] / basin_tot_eg["h"]
+        rate_map = dict(zip(basin_tot_eg["Basin"], basin_tot_eg["rate"]))
+    basin_order = sorted(ALL_BASINS, key=lambda b: (rate_map.get(b, -1.0), -ALL_BASINS.index(b)), reverse=True)
+
+    basin_labels = [
+        (BASIN_LABEL_MAP[b] + "*") if b == "Strait of Georgia" else BASIN_LABEL_MAP[b]
+        for b in basin_order
+    ]
+    x_centers = np.arange(len(basin_order)) * 1.45
+    dodge = {EELGRASS_ORDER[0]: -0.26, EELGRASS_ORDER[1]: 0.26}
+    rng = np.random.default_rng(42)
+
     for status in EELGRASS_ORDER:
-        subset = summary[summary["EelgrassStatus"] == status]
-        xs = np.array([x_centers[basin_order.index(basin)] for basin in subset["Basin"].astype(str)]) + offsets[status]
-        ax.bar(
-            xs,
-            subset["mean_encounter_rate"],
-            width=bar_width,
-            color=EELGRASS_COLORS[status],
-            edgecolor="black",
-            linewidth=0.8,
-            label=status,
-            zorder=3,
-        )
-        ax.errorbar(
-            xs,
-            subset["mean_encounter_rate"],
-            yerr=subset["se_encounter_rate"],
-            fmt="none",
-            ecolor="black",
-            elinewidth=0.8,
-            capsize=3,
-            capthick=0.8,
-            zorder=4,
-        )
-        for x, (_, row) in zip(xs, subset.iterrows()):
-            y = float(row["mean_encounter_rate"] + row["se_encounter_rate"])
-            max_annotation_y = max(max_annotation_y, y)
+        color = EELGRASS_COLORS[status]
+        for idx, basin in enumerate(basin_order):
+            sub_sites = site_df[(site_df["Basin"] == basin) & (site_df["EelgrassStatus"] == status)]
+            if sub_sites.empty:
+                continue
+            xc = x_centers[idx] + dodge[status]
+            jitter = rng.uniform(-0.12, 0.12, size=len(sub_sites))
+            ax.scatter(
+                xc + jitter,
+                sub_sites["SiteRateHr"],
+                s=22,
+                color=color,
+                alpha=0.50,
+                edgecolor="#333333",
+                linewidth=0.4,
+                zorder=3,
+            )
+            max_y = float(sub_sites["SiteRateHr"].max())
+            if not glmm_pred.empty:
+                prow = glmm_pred[(glmm_pred["Basin"] == basin) & (glmm_pred["EelgrassStatus"] == status)]
+                if not prow.empty and pd.notna(prow.iloc[0]["predicted_rate_hr"]):
+                    r = prow.iloc[0]
+                    ci_hi_plot = min(float(r["ci_high"]), 100.0)
+                    ax.errorbar(
+                        xc,
+                        float(r["predicted_rate_hr"]),
+                        yerr=[[max(0.0, float(r["predicted_rate_hr"]) - float(r["ci_low"]))],
+                              [max(0.0, ci_hi_plot - float(r["predicted_rate_hr"]))]],
+                        fmt="D",
+                        markersize=5.4,
+                        color=color,
+                        markeredgecolor="black",
+                        markeredgewidth=0.9,
+                        ecolor="black",
+                        elinewidth=1.1,
+                        capsize=2.8,
+                        zorder=6,
+                    )
+                    max_y = max(max_y, ci_hi_plot)
+            n_sites = len(sub_sites)
+            n_rows = int(summary[(summary["Basin"] == basin) & (summary["EelgrassStatus"] == status)]["rows"].iloc[0])
             ax.annotate(
-                f"({int(row['rows'])})",
-                xy=(x, y),
+                f"n={n_sites}\n({n_rows})",
+                xy=(xc, max_y),
                 xytext=(0, 3),
                 textcoords="offset points",
                 ha="center",
                 va="bottom",
-                fontsize=6.5,
+                fontsize=5.6,
                 color="#333333",
-                zorder=5,
+                linespacing=0.95,
+                zorder=7,
             )
 
-    ax.set_ylim(top=max_annotation_y * 1.18 if max_annotation_y > 0 else None)
+    ax.set_yscale("symlog", linthresh=0.5)
+    ax.set_ylim(-0.06, 150)
+    ax.set_yticks([0, 0.25, 0.5, 1, 2, 5, 10, 20, 50, 100])
+    ax.set_yticklabels(["0", "0.25", "0.5", "1", "2", "5", "10", "20", "50", "100"])
     ax.set_xticks(x_centers, labels=basin_labels)
-    ax.set_xlabel("Basin", labelpad=8)
-    ax.set_ylabel("Encounter rate ($\\it{Pycnopodia}$ hr$^{-1}$)")
-    ax.tick_params(axis="x", rotation=45, bottom=True, length=3.5, width=0.8, color="#333333", labelsize=10)
+    ax.set_xlabel("Basin (*low effort: 1.0 hr total across 2 sites)", labelpad=6)
+    ax.set_ylabel("Encounter rate ($\\it{Pycnopodia}$ hr$^{-1}$, symlog)")
+    ax.grid(axis="y", color="#E4E4E4", linewidth=0.5, zorder=0)
+    ax.tick_params(axis="x", rotation=32, bottom=True, length=3.5, width=0.8, color="#333333", labelsize=8.5)
     for label in ax.get_xticklabels():
         label.set_ha("right")
         label.set_rotation_mode("anchor")
     ax.tick_params(axis="y", left=True, length=3.5, width=0.8, color="#333333")
     ax.spines[["top", "right"]].set_visible(False)
-    ax.legend(
-        loc="upper right",
-        frameon=False,
-    )
+
+    handles = [
+        plt.Line2D([0], [0], color=EELGRASS_COLORS[s], lw=0, marker="D", markeredgecolor="black", markersize=5.5, label=f"{s} (GLMM ± 95% CI)")
+        for s in EELGRASS_ORDER
+    ] + [
+        plt.Line2D([0], [0], color="#666666", lw=0, marker="o", alpha=0.55, markeredgecolor="#333333", markersize=4.5, label="Site rate; n = sites, (surveys)")
+    ]
+    ax.legend(handles=handles, loc="upper right", frameon=True, facecolor="white", framealpha=0.92, edgecolor="#CCCCCC", fontsize=7.5)
     return fig
 
 
@@ -209,7 +259,7 @@ def main():
     summary = summarize(plot_data)
     write_qc(plot_data, summary)
 
-    fig = make_figure(summary)
+    fig = make_figure(summary, plot_data)
     png = SOURCE_DIR / "Fig3_basin_eelgrass_encounter_rate.png"
     pdf = SOURCE_DIR / "Fig3_basin_eelgrass_encounter_rate.pdf"
     tif = SUBMISSION_DIR / "Fig3.tif"

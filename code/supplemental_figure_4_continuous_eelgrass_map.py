@@ -89,7 +89,7 @@ def make_figure(plot_df: pd.DataFrame) -> plt.Figure:
     minx, miny = fig1.lonlat_to_mercator(bounds_lonlat[0], bounds_lonlat[2])
     maxx, maxy = fig1.lonlat_to_mercator(bounds_lonlat[1], bounds_lonlat[3])
 
-    basemap, basemap_extent = fig1.load_carto_basemap(bounds_lonlat, zoom=8)
+    basemap, basemap_extent = fig1.load_public_domain_basemap(bounds_lonlat, zoom=8)
     ax.imshow(basemap, extent=basemap_extent, origin="upper", zorder=1)
     max_mean_rate = float(plot_df["EncounterRateHr"].max())
 
@@ -148,7 +148,7 @@ def make_figure(plot_df: pd.DataFrame) -> plt.Figure:
             for status in ["Eelgrass: continuous", "Eelgrass: patchy", "Eelgrass: absent", "Unknown / no ShoreZone match"]
         ],
         Line2D([], [], linestyle="", label=""),
-        Line2D([], [], linestyle="", label="Mean encounter rate (Pycno hr$^{-1}$)"),
+        Line2D([], [], linestyle="", label="Total encounter rate (Pycno hr$^{-1}$)"),
         *size_handles,
     ]
     legend = ax.legend(

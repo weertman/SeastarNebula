@@ -21,6 +21,8 @@ run_py() {
 cd "$REPO_ROOT"
 
 # Survey and size statistical analyses
+# Note: code/diver_only_stats_for_report.py also invokes code/field_glmm_analysis.R
+# (glmmTMB + DHARMa unified GLMM suite) when Rscript is available.
 run_py code/diver_only_stats_for_report.py
 run_py code/length_distribution_shape_stats_for_report.py
 
@@ -37,6 +39,23 @@ run_py code/supplemental_figure_2_length_by_habitat_eelgrass_status.py
 run_py code/supplemental_figure_3_shorezone_vs_diver_eelgrass.py
 run_py code/supplemental_figure_4_continuous_eelgrass_map.py
 run_py code/supplemental_figure_5_effort_basin_map.py
+
+# S6 Fig is retained as a pre-rendered four-panel extended NB1 GLMM diagnostic figure
+# (underlying extended NB1 sensitivity table is refreshed by code/field_glmm_analysis.R).
+S6_SRC="$REPO_ROOT/outputs/publication_figures/sources/S6_Fig_glmm_sensitivity_whidbey_suite.png"
+S6_TIF="$REPO_ROOT/outputs/publication_figures/submission/S6_Fig.tif"
+if [[ -f "$S6_SRC" && ! -f "$S6_TIF" ]]; then
+  echo
+  echo "==> Converting S6_Fig source PNG to submission TIFF"
+  "$CONDA_BIN" run -n "$ENV_NAME" python -c "
+from PIL import Image
+with Image.open('$S6_SRC') as im:
+    im.convert('RGB').save('$S6_TIF', format='TIFF', compression='tiff_lzw', dpi=(300, 300))
+"
+elif [[ -f "$S6_SRC" && -f "$S6_TIF" ]]; then
+  echo
+  echo "==> S6_Fig verified (pre-rendered source PNG and submission TIFF present)"
+fi
 
 # ShoreZone statistical summary consumes QC outputs from Fig 4, S3, and S4.
 run_py scripts/analysis/shorezone_stats_for_report.py

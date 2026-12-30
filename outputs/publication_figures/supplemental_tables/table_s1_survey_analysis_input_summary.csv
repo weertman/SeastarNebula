@@ -1,10 +1,12 @@
 Quantity,Value
-Survey rows,"3,978"
+Survey habitat-depth bins (rows),"3,978"
 Survey sites,133
 Basins,9
-Survey-level habitat categories,6
+Survey-level habitat categories,6 (5 in count GLMM; Sponge Garden had 0 detections in 15 bins)
 "Total survey effort, hours",848.0
 Total P. helianthoides observed,"2,651"
-Rows with zero P. helianthoides,85.3%
-Positive individual length measurements,"1,954"
+Bins with zero P. helianthoides,85.3%
+Unique site-date dive clusters,"777 (median 4, max 24 bins/dive)"
+"Survey bin duration, min (median; 5th–90th pct; range)",10; 3–26; 1–118
+Positive individual length measurements,"1,954 (73.7% of counted stars)"
 Sites with positive length measurements,48

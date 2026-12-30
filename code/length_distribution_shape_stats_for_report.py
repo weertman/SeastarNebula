@@ -56,14 +56,22 @@ def two_sample_shape_stats(a: np.ndarray, b: np.ndarray) -> tuple[float, float]:
     return ks_d, e
 
 
-def site_status_permutation_test(df: pd.DataFrame, label: str, n_perm: int = N_PERM) -> dict:
-    """Permutation test for site-level eelgrass vs no-eelgrass distribution shape.
+def site_status_permutation_test(
+    df: pd.DataFrame,
+    label: str,
+    n_perm: int = N_PERM,
+    n_boot: int = N_BOOT,
+    strata_col: str | None = None,
+) -> dict:
+    """Permutation test + site-cluster bootstrap CIs for site-level eelgrass distribution shape.
 
     The grouping variable is site-level eelgrass status. The permutation shuffles
-    status labels among sites while preserving the number of eelgrass/no-eelgrass
-    sites and all within-site length observations.
+    status labels among sites (optionally stratified by basin) while preserving all
+    within-site length observations. Bootstrap CIs resample site clusters with
+    replacement within each status group.
     """
-    site_status = df[["SiteName", "EelgrassStatus"]].drop_duplicates("SiteName").reset_index(drop=True)
+    cols = ["SiteName", "EelgrassStatus"] + ([strata_col] if strata_col else [])
+    site_status = df[cols].drop_duplicates("SiteName").reset_index(drop=True)
     if len(site_status["EelgrassStatus"].unique()) < 2:
         return {}
     site_to_status = dict(zip(site_status["SiteName"], site_status["EelgrassStatus"].astype(str)))
@@ -75,19 +83,30 @@ def site_status_permutation_test(df: pd.DataFrame, label: str, n_perm: int = N_P
 
     sites = site_status["SiteName"].to_numpy()
     statuses = site_status["EelgrassStatus"].astype(str).to_numpy()
+    strata_vals = site_status[strata_col].astype(str).to_numpy() if strata_col else None
     site_index = {site: i for i, site in enumerate(sites)}
     row_site_idx = df["SiteName"].map(site_index).to_numpy()
     perm_ks = np.empty(n_perm)
     perm_energy = np.empty(n_perm)
     for i in range(n_perm):
-        shuffled = RNG.permutation(statuses)
+        if strata_vals is None:
+            shuffled = RNG.permutation(statuses)
+        else:
+            shuffled = statuses.copy()
+            for st in np.unique(strata_vals):
+                idx = np.where(strata_vals == st)[0]
+                shuffled[idx] = RNG.permutation(shuffled[idx])
         row_status = shuffled[row_site_idx]
         pe = lengths[row_status == "Eelgrass at site"]
         pn = lengths[row_status == "No eelgrass at site"]
         perm_ks[i], perm_energy[i] = two_sample_shape_stats(pe, pn)
 
+    # Site-cluster bootstrap 95% CIs for KS D and energy distance
+    _, ks_lo, ks_hi = site_cluster_bootstrap_stat(df, "EelgrassStatus", "Eelgrass at site", "No eelgrass at site", "ks_d", n_boot=min(n_boot, 4000))
+    _, ed_lo, ed_hi = site_cluster_bootstrap_stat(df, "EelgrassStatus", "Eelgrass at site", "No eelgrass at site", "energy_distance", n_boot=min(n_boot, 4000))
+
     return {
-        "comparison_family": "site_eelgrass_status",
+        "comparison_family": "site_eelgrass_status_stratified" if strata_col else "site_eelgrass_status",
         "comparison": label,
         "group_a": "Eelgrass at site",
         "group_b": "No eelgrass at site",
@@ -96,15 +115,23 @@ def site_status_permutation_test(df: pd.DataFrame, label: str, n_perm: int = N_P
         "n_a_sites": int((site_status["EelgrassStatus"].astype(str) == "Eelgrass at site").sum()),
         "n_b_sites": int((site_status["EelgrassStatus"].astype(str) == "No eelgrass at site").sum()),
         "ks_d": ks_obs,
+        "ks_cluster_bootstrap_ci_low": ks_lo,
+        "ks_cluster_bootstrap_ci_high": ks_hi,
         "ks_site_permutation_p": float((1 + (perm_ks >= ks_obs).sum()) / (n_perm + 1)),
         "energy_distance": energy_obs,
+        "energy_cluster_bootstrap_ci_low": ed_lo,
+        "energy_cluster_bootstrap_ci_high": ed_hi,
         "energy_site_permutation_p": float((1 + (perm_energy >= energy_obs).sum()) / (n_perm + 1)),
         "n_permutations": n_perm,
         "sparse_flag": bool(min(len(e), len(n)) < 20 or min(
             int((site_status["EelgrassStatus"].astype(str) == "Eelgrass at site").sum()),
             int((site_status["EelgrassStatus"].astype(str) == "No eelgrass at site").sum()),
         ) < 3),
-        "method_note": "Site-label permutation preserves within-site length clusters and tests distribution-shape separation by site-level eelgrass status.",
+        "method_note": (
+            f"Basin-stratified site-label permutation ({n_perm} perms) + site-cluster bootstrap 95% CIs."
+            if strata_col
+            else f"Site-label permutation ({n_perm} perms) + site-cluster bootstrap 95% CIs."
+        ),
     }
 
 
@@ -196,6 +223,42 @@ def site_status_shape_tests(df: pd.DataFrame) -> pd.DataFrame:
         out["ks_site_permutation_fdr_q"] = multipletests(out["ks_site_permutation_p"], method="fdr_bh")[1]
         out["energy_site_permutation_fdr_q"] = multipletests(out["energy_site_permutation_p"], method="fdr_bh")[1]
         out = out.sort_values(["sparse_flag", "ks_d", "energy_distance"], ascending=[True, False, False])
+
+    # Additional basin-stratified & Whidbey-excluded sensitivity tests
+    sens_rows = []
+    sb = df[df["HabitatType"].astype(str) == "Soft Bottom"].copy()
+    if sb["EelgrassStatus"].astype(str).nunique() >= 2:
+        sens_rows.append(site_status_permutation_test(sb, "Soft Bottom (basin-stratified)", strata_col="Basin"))
+        sb_nowh = sb[sb["Basin"] != "Whidbey"].copy()
+        if sb_nowh["EelgrassStatus"].astype(str).nunique() >= 2:
+            sens_rows.append(site_status_permutation_test(sb_nowh, "Soft Bottom excl. Whidbey (basin-stratified)", strata_col="Basin"))
+    sens_df = pd.DataFrame([r for r in sens_rows if r])
+    if not sens_df.empty:
+        sens_df.to_csv(OUT_DIR / "diver_length_basin_sensitivity_tests.csv", index=False)
+
+    # Within-site paired Eelgrass vs non-Eelgrass summary
+    from scipy.stats import mannwhitneyu
+    paired_rows = []
+    for site_name, g in df.groupby("SiteName"):
+        habs = set(g["HabitatType"].astype(str))
+        if "Eelgrass" in habs and len(habs) > 1:
+            eg_v = g.loc[g["HabitatType"].astype(str) == "Eelgrass", "Length_cm"].to_numpy(float)
+            oth_v = g.loc[g["HabitatType"].astype(str) != "Eelgrass", "Length_cm"].to_numpy(float)
+            u, p = mannwhitneyu(eg_v, oth_v, alternative="two-sided")
+            paired_rows.append({
+                "SiteName": site_name,
+                "Basin": str(g["Basin"].iloc[0]),
+                "eelgrass_n": len(eg_v),
+                "eelgrass_median_cm": float(np.median(eg_v)),
+                "eelgrass_mean_cm": float(np.mean(eg_v)),
+                "other_habitats_n": len(oth_v),
+                "other_habitats_median_cm": float(np.median(oth_v)),
+                "other_habitats_mean_cm": float(np.mean(oth_v)),
+                "median_diff_cm": float(np.median(eg_v) - np.median(oth_v)),
+                "mann_whitney_u": float(u),
+                "mann_whitney_p": float(p),
+            })
+    pd.DataFrame(paired_rows).to_csv(OUT_DIR / "diver_length_within_site_paired.csv", index=False)
     return out
 
 

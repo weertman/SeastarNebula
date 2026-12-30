@@ -121,7 +121,7 @@ def write_qc(data: pd.DataFrame):
     rate_summary.to_csv(QC_DIR / "S3_shorezone_vs_diver_eelgrass_rate_summary.csv", index=False)
 
     binary = pd.DataFrame({
-        "metric": ["TP", "TN", "FP", "FN", "agreement", "sensitivity", "specificity"],
+        "metric": ["TP", "TN", "FP", "FN", "agreement", "sensitivity", "specificity", "cohens_kappa"],
         "value": [
             int(((included["ShoreZoneAnyEelgrass"]) & (included["DiverHasEelgrass"])).sum()),
             int(((~included["ShoreZoneAnyEelgrass"]) & (~included["DiverHasEelgrass"])).sum()),
@@ -130,36 +130,63 @@ def write_qc(data: pd.DataFrame):
             np.nan,
             np.nan,
             np.nan,
+            np.nan,
         ],
     })
     tp, tn, fp, fn = binary.loc[:3, "value"].astype(float)
-    binary.loc[binary["metric"] == "agreement", "value"] = (tp + tn) / len(included)
+    n_tot = len(included)
+    po = (tp + tn) / n_tot if n_tot else np.nan
+    pe = (((tp + fp) * (tp + fn)) + ((tn + fp) * (tn + fn))) / (n_tot ** 2) if n_tot else np.nan
+    kappa = (po - pe) / (1.0 - pe) if (pd.notna(pe) and pe < 1.0) else np.nan
+    binary.loc[binary["metric"] == "agreement", "value"] = po
     binary.loc[binary["metric"] == "sensitivity", "value"] = tp / (tp + fn) if tp + fn else np.nan
     binary.loc[binary["metric"] == "specificity", "value"] = tn / (tn + fp) if tn + fp else np.nan
+    binary.loc[binary["metric"] == "cohens_kappa", "value"] = kappa
     binary.to_csv(QC_DIR / "S3_shorezone_vs_diver_eelgrass_binary_summary.csv", index=False)
 
 
 def make_figure(data: pd.DataFrame) -> plt.Figure:
     setup_style()
     included = data[data["ComparisonIncluded"]].copy()
+    included["TotalSurveyHours"] = pd.to_numeric(included["TotalSurveyMinutes"], errors="coerce") / 60.0
     count_table = pd.crosstab(included["ShoreZoneCategory"], included["DiverCategory"])
     count_table = count_table.reindex(index=SHOREZONE_ORDER, columns=DIVER_ORDER, fill_value=0)
+    effort_table = included.pivot_table(
+        index="ShoreZoneCategory", columns="DiverCategory", values="TotalSurveyHours", aggfunc="median"
+    ).reindex(index=SHOREZONE_ORDER, columns=DIVER_ORDER)
+    annot_table = pd.DataFrame(index=SHOREZONE_ORDER, columns=DIVER_ORDER, dtype=object)
+    for r in SHOREZONE_ORDER:
+        for c in DIVER_ORDER:
+            n_val = int(count_table.loc[r, c])
+            h_val = effort_table.loc[r, c]
+            annot_table.loc[r, c] = f"{n_val}\n({h_val:.1f} hr)" if pd.notna(h_val) else f"{n_val}"
+
+    tp = int(((included["ShoreZoneAnyEelgrass"]) & (included["DiverHasEelgrass"])).sum())
+    tn = int(((~included["ShoreZoneAnyEelgrass"]) & (~included["DiverHasEelgrass"])).sum())
+    fp = int(((included["ShoreZoneAnyEelgrass"]) & (~included["DiverHasEelgrass"])).sum())
+    fn = int(((~included["ShoreZoneAnyEelgrass"]) & (included["DiverHasEelgrass"])).sum())
+    n_tot = len(included)
+    po = (tp + tn) / n_tot
+    pe = (((tp + fp) * (tp + fn)) + ((tn + fp) * (tn + fn))) / (n_tot ** 2)
+    kappa = (po - pe) / (1.0 - pe)
+
     proportions = count_table.div(count_table.sum(axis=1), axis=0)
 
-    fig, axes = plt.subplots(1, 2, figsize=(7.5, 3.8), constrained_layout=True)
+    fig, axes = plt.subplots(1, 2, figsize=(7.35, 4.10), constrained_layout=True)
     ax_a, ax_b = axes
 
     sns.heatmap(
         count_table,
-        annot=True,
-        fmt="d",
+        annot=annot_table,
+        fmt="",
         cmap="Greens",
         cbar=False,
         linewidths=0.8,
         linecolor="white",
         ax=ax_a,
-        annot_kws={"fontsize": 8},
+        annot_kws={"fontsize": 7.6},
     )
+    ax_a.set_title(f"Site counts & median effort (κ = {kappa:.2f}, agree = {100*po:.1f}%)", fontsize=8.2, pad=6)
     ax_a.set_xlabel("Human diver category")
     ax_a.set_ylabel("ShoreZone Zostera category")
     ax_a.set_xticklabels(["No eelgrass", "Eelgrass"], rotation=0)
@@ -205,14 +232,14 @@ def make_figure(data: pd.DataFrame) -> plt.Figure:
     ax_b.spines[["top", "right"]].set_visible(False)
     ax_b.text(-0.12, 1.05, "B", transform=ax_b.transAxes, fontsize=11, fontweight="bold", va="top")
     ax_b.legend(
-        loc="lower center",
-        bbox_to_anchor=(0.5, -0.25),
+        loc="upper center",
+        bbox_to_anchor=(0.5, -0.17),
         ncol=2,
         frameon=False,
     )
     ax_b.text(
         0.5,
-        -0.21,
+        -0.27,
         "Diver category",
         transform=ax_b.transAxes,
         ha="center",
@@ -229,9 +256,9 @@ def update_caption():
     text = """
 ## S3 Fig
 
-ShoreZone and survey-recorded eelgrass classifications.
+Agreement and survey-effort structure between ShoreZone mapped *Zostera* categories and survey-recorded eelgrass.
 
-Comparison of site-level ShoreZone Zostera categories and survey-recorded Eelgrass (Zostera spp.) categories for sites with a ShoreZone match. Survey-recorded Zostera spp. status indicates whether Zostera spp. was recorded in any survey row at a site. (A) Heatmap of site counts in each ShoreZone-by-survey category combination. (B) Proportion of sites within each ShoreZone category where Zostera spp. was or was not recorded during surveys; parenthetical values indicate the number of matched survey sites in each ShoreZone category.
+Comparison of site-level ShoreZone *Zostera* categories and survey-recorded Eelgrass (*Zostera* spp.) categories across 104 matched survey sites (binary agreement = 67.3%, sensitivity = 59.4%, specificity = 70.8%, Cohen's κ = 0.282). (A) Heatmap of site counts and median survey effort (hours, in parentheses) per cell. (B) Proportion of sites within each ShoreZone category where *Zostera* spp. was or was not recorded during surveys.
 """.strip()
     if caption_path.exists():
         existing = caption_path.read_text()

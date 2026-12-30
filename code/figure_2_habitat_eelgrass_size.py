@@ -32,18 +32,21 @@ QC_DIR = OUTPUT_DIR / "qc"
 
 COUNT_FILE = DATA_DIR / "PycnoCountCLean_12_31_2025.csv"
 LENGTH_FILE = DATA_DIR / "PycnoLengthCLean_12_31_2025.csv"
-PANEL_A_INSET_IMAGE = PROJECT_ROOT / "DSC09622.jpg"
+PANEL_A_INSET_IMAGE = PROJECT_ROOT / "docs" / "assets" / "pycnopodia_eelgrass_adam_obaza.jpg"
 
 EELGRASS_COLORS = {
     "Eelgrass at site": "#28C340",
     "No eelgrass at site": "#A12CB3",
 }
-SUBSTRATE_ORDER = ["Soft Bottom", "Eelgrass", "Artificial Reef", "Kelp Forest", "Natural Reef", "Sponge Garden"]
-SUBSTRATE_LABELS = ["Soft Bottom", "Eelgrass", "Artificial Reef", "Kelp Forest", "Natural Reef", "Sponge Garden"]
+# Ordered left-to-right by primary NB2 GLMM Eelgrass-at-site marginal predicted rate
+SUBSTRATE_ORDER = ["Natural Reef", "Soft Bottom", "Kelp Forest", "Eelgrass", "Artificial Reef"]
+SUBSTRATE_LABELS = ["Natural Reef", "Soft Bottom", "Kelp Forest", "Eelgrass", "Artificial Reef"]
 EELGRASS_ORDER = ["Eelgrass at site", "No eelgrass at site"]
 EELGRASS_TRANSECT_LABEL = "Eelgrass transect"
 EELGRASS_TRANSECT_COLOR = "#607A2C"
 PANEL_A_HABITATS = set(SUBSTRATE_ORDER)
+STATS_DIR = OUTPUT_DIR / "stats"
+GLMM_HAB_PRED_FILE = STATS_DIR / "glmm_marginal_predictions_habitat_eelgrass.csv"
 
 
 def setup_style():
@@ -138,23 +141,22 @@ def write_qc(panel_a: pd.DataFrame, panel_b: pd.DataFrame):
     panel_b.to_csv(QC_DIR / "Fig2_panel_B_plot_data.csv", index=False)
 
 
-def add_panel_a_photo_inset(ax) -> None:
-    """Add the eelgrass/*Pycnopodia* photograph to the upper-right of Panel A."""
+def add_photo_inset(ax) -> None:
+    """Add Adam Obaza's eelgrass/*Pycnopodia* photograph in the open upper-right of Panel B."""
     if not PANEL_A_INSET_IMAGE.exists():
-        raise FileNotFoundError(f"Panel A inset image not found: {PANEL_A_INSET_IMAGE}")
+        raise FileNotFoundError(f"Inset image not found: {PANEL_A_INSET_IMAGE}")
 
     with Image.open(PANEL_A_INSET_IMAGE) as image:
-        # Use the full photograph, preserving the original aspect ratio.
         inset_image = np.asarray(image.convert("RGB"))
 
     inset = inset_axes(
         ax,
-        width="73%",
-        height="48%",
+        width="64%",
+        height="52%",
         loc="upper right",
-        bbox_to_anchor=(0, -0.095, 1, 1),
+        bbox_to_anchor=(0.0, -0.14, 1.0, 1.0),
         bbox_transform=ax.transAxes,
-        borderpad=0.55,
+        borderpad=0.35,
     )
     inset.imshow(inset_image)
     inset.text(
@@ -165,8 +167,8 @@ def add_panel_a_photo_inset(ax) -> None:
         ha="right",
         va="bottom",
         color="white",
-        alpha=0.62,
-        fontsize=7,
+        alpha=0.72,
+        fontsize=6.8,
         fontstyle="italic",
     )
     inset.set_xticks([])
@@ -183,131 +185,184 @@ def make_figure(panel_a: pd.DataFrame, panel_b: pd.DataFrame) -> plt.Figure:
     fig, axes = plt.subplots(
         1,
         2,
-        figsize=(7.5, 3.9),
+        figsize=(7.5, 4.05),
         constrained_layout=True,
-        gridspec_kw={"width_ratios": [1.4, 1.0]},
+        gridspec_kw={"width_ratios": [1.22, 1.15]},
     )
     ax_a, ax_b = axes
 
-    panel_a_summary = panel_a.groupby(["SubstrateGroup", "EelgrassStatus"], observed=False).agg(
-        rows=("EncounterRateHr", "count"),
-        sites=("SiteName", "nunique"),
-        mean_encounter_rate=("EncounterRateHr", "mean"),
-        sd_encounter_rate=("EncounterRateHr", "std"),
-        se_encounter_rate=("EncounterRateHr", lambda x: x.std(ddof=1) / np.sqrt(x.count())),
+    # Site-level total-effort encounter rates within each transect habitat x site eelgrass group
+    site_hab = panel_a.groupby(["SubstrateGroup", "EelgrassStatus", "SiteName"], observed=False).agg(
+        total_pycno=("Pycnopodia_count", "sum"),
+        total_hours=("Survey.Time", lambda x: x.sum() / 60.0),
+        n_surveys=("Pycnopodia_count", "size"),
     ).reset_index()
-    panel_a_summary["SubstrateGroup"] = pd.Categorical(panel_a_summary["SubstrateGroup"], SUBSTRATE_ORDER, ordered=True)
-    panel_a_summary["EelgrassStatus"] = pd.Categorical(panel_a_summary["EelgrassStatus"], EELGRASS_ORDER, ordered=True)
-    panel_a_summary = panel_a_summary.sort_values(["SubstrateGroup", "EelgrassStatus"])
-    panel_a_summary = panel_a_summary[panel_a_summary["rows"] > 0]
+    site_hab = site_hab[site_hab["total_hours"] > 0].copy()
+    site_hab["SiteRateHr"] = site_hab["total_pycno"] / site_hab["total_hours"]
 
-    x_centers = np.arange(len(SUBSTRATE_ORDER)) * 1.25
-    bar_width = 0.51
-    offsets = {EELGRASS_ORDER[0]: -bar_width / 2, EELGRASS_ORDER[1]: bar_width / 2}
-    max_annotation_y = 0.0
+    glmm_pred = pd.read_csv(GLMM_HAB_PRED_FILE) if GLMM_HAB_PRED_FILE.exists() else pd.DataFrame()
+    rng = np.random.default_rng(42)
+
+    x_centers = np.arange(len(SUBSTRATE_ORDER)) * 1.42
+    dodge = {EELGRASS_ORDER[0]: -0.26, EELGRASS_ORDER[1]: 0.26}
+
     for status in EELGRASS_ORDER:
-        subset = panel_a_summary[panel_a_summary["EelgrassStatus"] == status]
-        xs = np.array([x_centers[SUBSTRATE_ORDER.index(group)] for group in subset["SubstrateGroup"].astype(str)]) + offsets[status]
-        ax_a.bar(
-            xs,
-            subset["mean_encounter_rate"],
-            width=bar_width,
-            color=EELGRASS_COLORS[status],
-            edgecolor="black",
-            linewidth=0.8,
-            label=status,
-            zorder=3,
-        )
-        ax_a.errorbar(
-            xs,
-            subset["mean_encounter_rate"],
-            yerr=subset["se_encounter_rate"],
-            fmt="none",
-            ecolor="black",
-            elinewidth=0.8,
-            capsize=3,
-            capthick=0.8,
-            zorder=4,
-        )
-        for x, (_, row) in zip(xs, subset.iterrows()):
-            y = float(row["mean_encounter_rate"] + row["se_encounter_rate"])
-            max_annotation_y = max(max_annotation_y, y)
+        color = EELGRASS_COLORS[status]
+        for idx, hab in enumerate(SUBSTRATE_ORDER):
+            sub_sites = site_hab[(site_hab["SubstrateGroup"] == hab) & (site_hab["EelgrassStatus"] == status)]
+            if sub_sites.empty:
+                continue
+            xc = x_centers[idx] + dodge[status]
+            jitter = rng.uniform(-0.12, 0.12, size=len(sub_sites))
+            ax_a.scatter(
+                xc + jitter,
+                sub_sites["SiteRateHr"],
+                s=18,
+                color=color,
+                alpha=0.45,
+                edgecolor="#333333",
+                linewidth=0.35,
+                zorder=3,
+            )
+            # Overlay GLMM marginal prediction + 95% CI
+            if not glmm_pred.empty:
+                prow = glmm_pred[(glmm_pred["HabitatType"] == hab) & (glmm_pred["EelgrassStatus"] == status)]
+                if not prow.empty:
+                    r = prow.iloc[0]
+                    ax_a.errorbar(
+                        xc,
+                        r["predicted_rate_hr"],
+                        yerr=[[max(0.0, r["predicted_rate_hr"] - r["ci_low"])], [max(0.0, r["ci_high"] - r["predicted_rate_hr"])]],
+                        fmt="D",
+                        markersize=5.2,
+                        color=color,
+                        markeredgecolor="black",
+                        markeredgewidth=0.9,
+                        ecolor="black",
+                        elinewidth=1.2,
+                        capsize=3,
+                        zorder=6,
+                    )
+            # Annotate n sites along top
+            y_top = max(float(sub_sites["SiteRateHr"].max()), 1.0)
             ax_a.annotate(
-                f"({int(row['rows'])})",
-                xy=(x, y),
+                f"n={len(sub_sites)}",
+                xy=(xc, y_top),
                 xytext=(0, 3),
                 textcoords="offset points",
                 ha="center",
                 va="bottom",
-                fontsize=7,
+                fontsize=6.1,
                 color="#333333",
-                zorder=5,
+                zorder=7,
             )
 
-    ax_a.set_ylim(top=max_annotation_y * 1.18 if max_annotation_y > 0 else None)
+    ax_a.set_yscale("symlog", linthresh=1.0)
+    ax_a.set_ylim(-0.08, 125)
+    ax_a.set_yticks([0, 0.5, 1, 2, 5, 10, 20, 50, 100])
+    ax_a.set_yticklabels(["0", "0.5", "1", "2", "5", "10", "20", "50", "100"])
     ax_a.set_xticks(x_centers)
-    ax_a.set_xticklabels(SUBSTRATE_LABELS, rotation=30, ha="right", rotation_mode="anchor")
-    ax_a.set_xlabel("")
-    ax_a.set_ylabel("Encounter rate ($\\it{Pycnopodia}$ hr$^{-1}$)")
+    ax_a.set_xticklabels(SUBSTRATE_LABELS, rotation=28, ha="right", rotation_mode="anchor")
+    ax_a.set_xlabel("Transect habitat type")
+    ax_a.set_ylabel("Encounter rate ($\\it{Pycnopodia}$ hr$^{-1}$, symlog)")
+    ax_a.grid(axis="y", color="#E4E4E4", linewidth=0.5, zorder=0)
     ax_a.tick_params(axis="x", bottom=True, length=3.5, width=0.8, color="#333333")
     ax_a.tick_params(axis="y", left=True, length=3.5, width=0.8, color="#333333")
-    ax_a.text(0.02, 0.96, "A", transform=ax_a.transAxes, fontsize=11, fontweight="bold", va="top")
+    ax_a.text(-0.10, 1.02, "A", transform=ax_a.transAxes, fontsize=11, fontweight="bold", va="bottom")
     ax_a.spines[["top", "right"]].set_visible(False)
-    add_panel_a_photo_inset(ax_a)
-    if ax_a.get_legend() is not None:
-        ax_a.get_legend().remove()
 
-    sns.kdeplot(
-        data=panel_b,
-        x="Length_cm",
-        hue="EelgrassStatus",
-        hue_order=EELGRASS_ORDER,
-        palette=EELGRASS_COLORS,
-        common_norm=False,
-        fill=False,
-        linewidth=2.0,
-        bw_adjust=0.6,
-        ax=ax_b,
+    # Panel B: Boundary-clipped KDE (>= 0 cm); photo inset in open upper-right; shared bottom legend
+    x_max = float(np.ceil(panel_b["Length_cm"].max() / 10.0) * 10.0)
+    eg_site = panel_b[panel_b["EelgrassStatus"] == "Eelgrass at site"]
+    noeg_site = panel_b[panel_b["EelgrassStatus"] == "No eelgrass at site"]
+    eg_tran = panel_b[panel_b["HabitatType"] == "Eelgrass"]
+
+    for sub, col, ls in [
+        (eg_site, EELGRASS_COLORS["Eelgrass at site"], "-"),
+        (noeg_site, EELGRASS_COLORS["No eelgrass at site"], "-"),
+        (eg_tran, EELGRASS_TRANSECT_COLOR, "--"),
+    ]:
+        sns.kdeplot(
+            data=sub,
+            x="Length_cm",
+            color=col,
+            fill=False,
+            linewidth=2.0,
+            linestyle=ls,
+            bw_adjust=0.6,
+            clip=(0.0, x_max),
+            ax=ax_b,
+        )
+
+    # Minimal short maturity marker at the bottom of Panel B (~25 cm) without crossing the curves
+    ax_b.plot([25.0, 25.0], [0.0, 0.0092], color="#333333", linewidth=1.3, linestyle="-", zorder=6)
+    ax_b.text(
+        23.5,
+        0.0012,
+        "~25 cm\nmaturity",
+        ha="right",
+        va="bottom",
+        fontsize=6.8,
+        color="#333333",
+        linespacing=1.05,
+        zorder=7,
     )
-    sns.kdeplot(
-        data=panel_b.loc[panel_b["HabitatType"] == "Eelgrass"],
-        x="Length_cm",
-        color=EELGRASS_TRANSECT_COLOR,
-        fill=False,
-        linewidth=2.0,
-        linestyle="--",
-        bw_adjust=0.6,
-        ax=ax_b,
-    )
-    ax_b.set_xlabel("Length (cm)")
+
+    ax_b.set_xlabel("Ray-to-ray diameter (cm)")
     ax_b.set_ylabel("Density")
-    ax_b.set_xlim(left=0)
+    ax_b.set_xlim(0.0, x_max)
+    ax_b.set_ylim(0.0, 0.082)
     ax_b.tick_params(axis="both", which="major", bottom=True, left=True, length=3.5, width=0.8, color="#333333")
-    ax_b.text(0.02, 0.96, "B", transform=ax_b.transAxes, fontsize=11, fontweight="bold", va="top")
+    ax_b.text(-0.10, 1.02, "B", transform=ax_b.transAxes, fontsize=11, fontweight="bold", va="bottom")
     ax_b.spines[["top", "right"]].set_visible(False)
     if ax_b.get_legend() is not None:
         ax_b.get_legend().remove()
+    add_photo_inset(ax_b)
 
+    # Shared whole-figure bottom legend (matching original Fig 2 placement & style)
     handles = [
-        plt.Line2D([0], [0], color=EELGRASS_COLORS[label], linewidth=2.5, marker="s", markersize=6, label=label)
+        plt.Line2D(
+            [0], [0],
+            color=EELGRASS_COLORS[label],
+            linewidth=2.3,
+            marker="D",
+            markeredgecolor="black",
+            markeredgewidth=0.7,
+            markersize=5.2,
+            label=label,
+        )
         for label in EELGRASS_ORDER
     ]
     handles.append(
         plt.Line2D(
-            [0],
-            [0],
+            [0], [0],
             color=EELGRASS_TRANSECT_COLOR,
-            linewidth=2.5,
+            linewidth=2.3,
             linestyle="--",
             label=EELGRASS_TRANSECT_LABEL,
+        )
+    )
+    handles.append(
+        plt.Line2D(
+            [0], [0],
+            color="#777777",
+            linewidth=0,
+            marker="o",
+            alpha=0.55,
+            markeredgecolor="#333333",
+            markersize=4.5,
+            label="Site rate (n = sites)",
         )
     )
     fig.legend(
         handles=handles,
         loc="lower center",
-        bbox_to_anchor=(0.53, -0.08),
-        ncol=3,
+        bbox_to_anchor=(0.52, -0.07),
+        ncol=4,
         frameon=False,
+        fontsize=8.0,
+        columnspacing=1.2,
+        handletextpad=0.5,
     )
     return fig
 
