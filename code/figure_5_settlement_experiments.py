@@ -61,8 +61,8 @@ TREATMENT_ORDER = [
 
 SHORT_LABELS = {
     "MFSW control": "MFSW\ncontrol",
-    "Healthy eelgrass leaves": "Green\neelgrass",
-    "Necrotic eelgrass leaves": "Brown\neelgrass",
+    "Healthy eelgrass leaves": "Green\nleaves",
+    "Necrotic eelgrass leaves": "Brown\nleaves",
     "Simulated wrack": "Simulated\nwrack",
     "Eelgrass seedlings": "Eelgrass\nseedlings",
     "Coralline algae": "Coralline\nalgae",
@@ -210,63 +210,95 @@ def _bar(ax, df: pd.DataFrame, *, y_label: str, color_by_treatment: bool = True,
     ax.spines[["top", "right"]].set_visible(False)
 
 
+def _beeswarm_offsets(values: np.ndarray, *, max_offset: float = 0.052, y_tol: float = 0.045) -> np.ndarray:
+    """Compute symmetric horizontal offsets so tied/close replicate points do not overlap."""
+    n = len(values)
+    offsets = np.zeros(n, dtype=float)
+    order = np.argsort(values)
+    i = 0
+    while i < n:
+        j = i + 1
+        while j < n and abs(values[order[j]] - values[order[i]]) <= y_tol:
+            j += 1
+        cluster = order[i:j]
+        k = len(cluster)
+        if k == 1:
+            offsets[cluster[0]] = 0.0
+        elif k == 2:
+            offsets[cluster] = np.array([-0.55 * max_offset, 0.55 * max_offset])
+        else:
+            offsets[cluster] = np.linspace(-max_offset, max_offset, k)
+        i = j
+    return offsets
+
+
 def _exp4_timecourse_bar(ax, df: pd.DataFrame) -> None:
-    """Stacked proportional bar chart of mutually exclusive Exp 4 choice outcomes (summing to 1.0)."""
+    """Grouped bar chart of Exp 4 choice outcomes at 24 hr and 72 hr with SE bars and replicate dots."""
     order = ["Necrotic eelgrass leaves", "Healthy eelgrass leaves", "Jar (neither)", "Not settled"]
-    stack_colors = {
+    bar_colors = {
         "Necrotic eelgrass leaves": "#8B5A2B",
         "Healthy eelgrass leaves": "#28C340",
         "Jar (neither)": "#999999",
         "Not settled": "#E0E0E0",
     }
-    timepoints = ["24 hrs", "72 hrs"]
-    x = np.arange(len(timepoints))
-    width = 0.50
-    bottom = np.zeros(len(timepoints))
+    legend_labels = {
+        "Necrotic eelgrass leaves": "Brown leaves",
+        "Healthy eelgrass leaves": "Green leaves",
+        "Jar (neither)": "Jar (neither)",
+        "Not settled": "Not settled",
+    }
+    timepoints = [("24 hrs", "Exp4_sett"), ("72 hrs", "Exp4_sett_72hr")]
+    x = np.arange(len(timepoints), dtype=float)
+    width = 0.175
+    offsets = (np.arange(len(order)) - (len(order) - 1) / 2.0) * width
 
-    for cat in order:
-        vals = []
-        for tp in timepoints:
-            sub = df[(df["timepoint"] == tp) & (df["treatment"] == cat)]
-            vals.append(float(sub["mean"].iloc[0]) if not sub.empty else 0.0)
-        vals_arr = np.array(vals)
-        display_label = (
-            cat.replace("Healthy eelgrass leaves", "Green eelgrass")
-            .replace("Necrotic eelgrass leaves", "Brown eelgrass")
-        )
-        ax.bar(
-            x,
-            vals_arr,
-            width,
-            bottom=bottom,
-            label=display_label,
-            color=stack_colors[cat],
-            edgecolor="#333333",
-            linewidth=0.6,
-            zorder=3,
-        )
-        for xi, (b, v) in enumerate(zip(bottom, vals_arr)):
-            if v >= 0.08:
-                txt_col = "white" if cat in {"Necrotic eelgrass leaves", "Jar (neither)"} else "#111111"
-                ax.text(xi, b + v / 2.0, f"{v*100:.0f}%", ha="center", va="center", fontsize=7.2, color=txt_col, fontweight="bold", zorder=4)
-        bottom += vals_arr
-
-    # Plot individual replicate jar proportions for Necrotic eelgrass cleanly along right edge of each bar
-    rng = np.random.default_rng(42)
-    for xi, table_name in enumerate(["Exp4_sett", "Exp4_sett_72hr"]):
+    raw_tables = {}
+    for tp, table_name in timepoints:
         raw4 = settle.load_rdata_export(table_name)
         tots = raw4[list(EXP4_CATEGORY_COLUMNS.values())].sum(axis=1)
-        br_props = (raw4["sett_brown"] / tots).to_numpy(float)
-        jit = rng.uniform(-0.04, 0.04, size=len(br_props))
-        ax.scatter(xi + width / 2.0 + 0.08 + jit, br_props, s=18, color="#8B5A2B", edgecolor="#111111", linewidth=0.7, zorder=6)
+        raw_tables[tp] = {cat: (raw4[col] / tots).to_numpy(float) for cat, col in EXP4_CATEGORY_COLUMNS.items()}
+
+    for cat, offset in zip(order, offsets):
+        means = []
+        ses = []
+        for tp, _ in timepoints:
+            sub = df[(df["timepoint"] == tp) & (df["treatment"] == cat)]
+            means.append(float(sub["mean"].iloc[0]) if not sub.empty else 0.0)
+            ses.append(float(sub["se"].iloc[0]) if not sub.empty else 0.0)
+        ax.bar(
+            x + offset,
+            means,
+            width,
+            yerr=ses,
+            label=legend_labels[cat],
+            color=bar_colors[cat],
+            edgecolor="#333333",
+            linewidth=0.6,
+            capsize=2.4,
+            error_kw={"elinewidth": 1.0, "capthick": 0.9},
+            alpha=0.82,
+            zorder=2,
+        )
+        for xi, (tp, _) in enumerate(timepoints):
+            pts = raw_tables[tp][cat]
+            dx = _beeswarm_offsets(pts, max_offset=0.060, y_tol=0.045)
+            ax.scatter(
+                xi + offset + dx,
+                pts,
+                s=16,
+                color="white",
+                edgecolor="#111111",
+                linewidth=0.85,
+                zorder=5,
+            )
 
     ax.set_xticks(x)
-    ax.set_xticklabels(["24 hr\n(n=4 jars)", "72 hr\n(n=4 jars)"], fontsize=7.8)
-    ax.set_xlim(-0.50, 2.55)
+    ax.set_xticklabels(["24 hr", "72 hr"], fontsize=7.8)
+    ax.set_xlim(-0.48, 1.58)
     _set_fraction_axis(ax)
-    ax.set_ylabel("Proportion of larvae (sum = 1.0)")
+    ax.set_ylabel("Proportion of larvae")
     ax.set_xlabel("Choice assay timepoint")
-    ax.legend(frameon=False, loc="center right", fontsize=6.6, bbox_to_anchor=(1.03, 0.5))
+    ax.legend(frameon=False, loc="upper right", fontsize=7.2, handlelength=1.4, labelspacing=0.35)
     ax.spines[["top", "right"]].set_visible(False)
 
 
